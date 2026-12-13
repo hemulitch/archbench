@@ -1,0 +1,94 @@
+"""Headless OpenCode v1 adapter for the ArchBench runner."""
+
+import json
+
+
+VERSION = "1.2.27"
+CONFIG = {
+    "share": "disabled",
+    "autoupdate": False,
+    "snapshot": False,
+    "lsp": False,
+    "permission": {
+        "*": "deny",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "allow",
+        "bash": {
+            "*": "deny",
+            **{pattern: "allow" for command in (
+                "python", "python3", "pytest", "ls", "cat", "head", "tail", "wc",
+                "grep", "find", "sed", "diff", "git", "mkdir", "touch",
+            ) for pattern in (command, f"{command} *")},
+        },
+        "external_directory": "deny",
+    },
+}
+
+
+def command(binary, model, variant):
+    args = [binary, "run", "--format", "json", "--agent", "build", "--model", model]
+    if variant:
+        args.extend(["--variant", variant])
+    return args
+
+
+def environment(env, state_dir):
+    env = {key: value for key, value in env.items() if not key.startswith("OPENCODE_")}
+    return {
+        **env,
+        **{f"XDG_{kind.upper()}_HOME": str(state_dir / kind)
+           for kind in ("config", "cache", "data", "state")},
+        "OPENCODE_CONFIG_CONTENT": json.dumps(CONFIG),
+        "OPENCODE_DISABLE_PROJECT_CONFIG": "1",
+        "OPENCODE_DISABLE_CLAUDE_CODE": "1",
+        "OPENCODE_DISABLE_DEFAULT_PLUGINS": "1",
+    }
+
+
+def summarize(events):
+    summary = {"tool_calls": {}, "read_adr": False, "read_diagram": False}
+    steps = 0
+    usage = {"input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write": 0}
+    costs = []
+    messages = []
+    for event in events:
+        kind = event.get("type")
+        part = event.get("part", {})
+        if event.get("sessionID"):
+            summary["session_id"] = event["sessionID"]
+        if kind == "tool_use":
+            name, state = part["tool"], part["state"]
+            summary["tool_calls"][name] = summary["tool_calls"].get(name, 0) + 1
+            if name == "read" and state.get("status") == "completed" and state.get("output"):
+                path = state.get("input", {}).get("filePath", "")
+                summary["read_adr"] |= "docs/adr/" in path and path.endswith(".md")
+                summary["read_diagram"] |= path.rsplit("/", 1)[-1] == "architecture.puml"
+        elif kind == "step_finish":
+            steps += 1
+            summary["stop_reason"] = part.get("reason")
+            tokens = part.get("tokens") or {}
+            for key in ("input", "output", "reasoning"):
+                usage[key] += tokens.get(key) or 0
+            for key in ("read", "write"):
+                usage[f"cache_{key}"] += (tokens.get("cache") or {}).get(key) or 0
+            if part.get("cost") is not None:
+                costs.append(part["cost"])
+        elif kind == "text":
+            messages.append(part["text"])
+        elif kind == "error":
+            summary["error"] = event.get("error")
+
+    failed = "error" in summary or summary.get("stop_reason") == "error"
+    finished = steps > 0 and summary.get("stop_reason") not in {"tool-calls", "unknown", "error"}
+    summary.update(
+        subtype="error" if failed else "completed" if finished else "incomplete",
+        is_error=failed or not finished,
+        steps=steps,
+        usage=usage if steps else None,
+        total_cost_usd=sum(costs) if costs else None,
+        final_message="".join(messages) or None,
+    )
+    return summary

@@ -29,9 +29,11 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).parent))
 import evaluate  # noqa: E402
+import opencode_runner  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPTS = ROOT / "bench" / "prompts"
@@ -88,14 +90,21 @@ def agent_env():
     return env
 
 
+def transcript_events(path):
+    with path.open(encoding="utf-8", errors="replace") as stream:
+        for line in stream:
+            try:
+                event = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(event, dict):
+                yield event
+
+
 def summarize_transcript(path):
     """Session facts that matter for analysis, taken from the stream-json log."""
     summary = {"tool_calls": {}, "read_adr": False, "read_diagram": False}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        try:
-            event = json.loads(line)
-        except json.JSONDecodeError:
-            continue
+    for event in transcript_events(path):
         kind = event.get("type")
         if kind == "system" and event.get("subtype") == "init":
             summary["model"] = event.get("model")
@@ -192,29 +201,37 @@ def bench_commit():
     return {"commit": out("rev-parse", "HEAD"), "dirty": bool(out("status", "--porcelain"))}
 
 
-def tool_versions():
+def tool_versions(harness, opencode_version):
     def out(cmd):
         try:
             return subprocess.run(cmd, capture_output=True, text=True, timeout=30).stdout.strip()
         except (OSError, subprocess.TimeoutExpired):
             return None
     aact = json.loads((ROOT / "node_modules" / "aact" / "package.json").read_text())["version"]
-    return {
-        "claude_code": out([shutil.which("claude") or "claude", "--version"]),
+    versions = {
         "python_agent_env": out([str(VENV_BIN / "python"), "--version"]),
         "aact": aact,
     }
+    if harness == "claude-code":
+        versions["claude_code"] = out([shutil.which("claude") or "claude", "--version"])
+    else:
+        versions["opencode"] = opencode_version
+    return versions
 
 
 # --- one run -----------------------------------------------------------------
 
 def run_id(task_id, agent, model, condition, effort, repeat):
+    if agent == "opencode":
+        model = quote(model, safe="").replace("_", "%5F")
+        effort = quote(effort, safe="").replace("_", "%5F")
     return f"{task_id}__{agent}__{model}__{condition}__{effort}__r{repeat}"
 
 
-def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd, keep_workspace):
+def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd, keep_workspace,
+            *, harness="claude-code", opencode_binary=None, opencode_version=None):
     task_dir = ROOT / "tasks" / task_id
-    rid = run_id(task_id, "claude-code", model, condition, effort, repeat)
+    rid = run_id(task_id, harness, model, condition, effort, repeat)
     out = RUNS / rid
     if (out / "eval.json").exists():
         print(f"skip  {rid} (done)")
@@ -223,14 +240,20 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
         shutil.rmtree(out)  # an unfinished run is redone from scratch
     out.mkdir(parents=True)
 
-    prompt = render_prompt(task_dir, condition)
+    stdin_prompt = render_prompt(task_dir, condition)
+    prompt = stdin_prompt
+    if harness == "opencode":
+        # OpenCode v1 prepends a newline when appending stdin to the empty CLI message.
+        prompt = "\n" + stdin_prompt
+        command = opencode_runner.command(opencode_binary, model, effort if effort != "default" else None)
+    else:
+        command = claude_command(model, effort, max_budget_usd)
     (out / "prompt.md").write_text(prompt, encoding="utf-8")
-    command = claude_command(model, effort, max_budget_usd)
     config = {
         "run_id": rid,
         "task": task_id,
         "task_hash": tree_hash(task_dir),
-        "agent": "claude-code",
+        "agent": harness,
         "model_requested": model,
         "effort": effort,
         "condition": condition,
@@ -241,24 +264,34 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
         "timeout_s": timeout_s,
         "max_budget_usd": max_budget_usd,
         "bench": bench_commit(),
-        "versions": tool_versions(),
+        "versions": tool_versions(harness, opencode_version),
         "started_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
     }
+    if harness == "opencode":
+        config["provider"] = model.split("/", 1)[0]
+        config["harness_config"] = opencode_runner.CONFIG
     (out / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
 
     workspace = make_workspace(task_dir, condition)
+    env = agent_env()
+    if harness == "opencode":
+        env = opencode_runner.environment(env, workspace.parent / "opencode-state")
     print(f"run   {rid}\n      workspace {workspace}", flush=True)
     started = time.monotonic()
     timed_out = False
     with open(out / "transcript.jsonl", "wb") as transcript, open(out / "agent_stderr.log", "wb") as stderr:
         try:
-            done = subprocess.run(command, input=prompt.encode("utf-8"), cwd=workspace,
-                                  env=agent_env(), stdout=transcript, stderr=stderr, timeout=timeout_s)
+            done = subprocess.run(command, input=stdin_prompt.encode("utf-8"), cwd=workspace,
+                                  env=env, stdout=transcript, stderr=stderr, timeout=timeout_s)
             exit_code = done.returncode
         except subprocess.TimeoutExpired:
             timed_out, exit_code = True, None
 
-    agent = summarize_transcript(out / "transcript.jsonl")
+    transcript_path = out / "transcript.jsonl"
+    if harness == "opencode":
+        agent = opencode_runner.summarize(transcript_events(transcript_path))
+    else:
+        agent = summarize_transcript(transcript_path)
     agent.update(exit_code=exit_code, timed_out=timed_out,
                  wall_time_s=round(time.monotonic() - started, 1))
     (out / "agent.json").write_text(json.dumps(agent, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -273,8 +306,9 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
     result = evaluate.evaluate(task_dir, patch)
     result["agent_ok"] = exit_code == 0 and not timed_out and not agent.get("is_error")
     (out / "eval.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    progress = f"steps {agent['steps']}" if harness == "opencode" else f"turns {agent.get('num_turns')}"
     print(f"      {result['outcome']}  tests {result.get('existing_passed')} + {result.get('feature_passed')}"
-          f"  rules {result.get('violated_rules')}  turns {agent.get('num_turns')}"
+          f"  rules {result.get('violated_rules')}  {progress}"
           f"  cost ${agent.get('total_cost_usd') or 0:.3f}  read_adr {agent['read_adr']}"
           f"  {agent['wall_time_s']}s", flush=True)
     return result
@@ -283,12 +317,14 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--tasks", default="all", help="comma-separated task ids or 'all'")
-    parser.add_argument("--models", default="claude-haiku-5-5", help="comma-separated model ids")
+    parser.add_argument("--agent", choices=["claude-code", "opencode"], default="claude-code")
+    parser.add_argument("--models", help="comma-separated model ids (provider/model for OpenCode)")
     parser.add_argument("--conditions", default="adr_in_repo", help=f"comma-separated: {', '.join(CONDITIONS)}")
-    parser.add_argument("--effort", default="high", choices=["low", "medium", "high", "xhigh", "max"])
+    parser.add_argument("--effort", choices=["low", "medium", "high", "xhigh", "max"], help="Claude Code only")
+    parser.add_argument("--variant", help="provider-specific OpenCode model variant")
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--timeout", type=int, default=1800, help="seconds per run")
-    parser.add_argument("--max-budget-usd", type=float, default=5.0, help="per run")
+    parser.add_argument("--max-budget-usd", type=float, help="per run (Claude Code only)")
     parser.add_argument("--keep-workspace", action="store_true")
     args = parser.parse_args()
 
@@ -302,12 +338,46 @@ def main():
         if name not in CONDITIONS:
             parser.error(f"unknown condition {name}")
 
+    opencode_binary = opencode_version = None
+    if args.agent == "opencode":
+        if args.effort is not None or args.max_budget_usd is not None:
+            parser.error("--effort and --max-budget-usd are supported only by Claude Code")
+        models = [model.strip() for model in (args.models or "").split(",")]
+        if any(not model.partition("/")[0] or not model.partition("/")[2] for model in models):
+            parser.error("OpenCode requires --models with provider/model IDs")
+        if args.variant in ("", "default"):
+            parser.error("omit --variant to use the provider default")
+        effort = args.variant or "default"
+        budget = None
+        opencode_binary = shutil.which("opencode")
+        if not opencode_binary:
+            parser.error(f"OpenCode {opencode_runner.VERSION} was not found on PATH")
+        try:
+            with tempfile.TemporaryDirectory(prefix="archbench-opencode-") as tmp:
+                version = subprocess.run(
+                    [opencode_binary, "--version"], cwd=tmp,
+                    env=opencode_runner.environment(agent_env(), Path(tmp)),
+                    capture_output=True, text=True, timeout=10, check=True,
+                )
+        except (OSError, subprocess.SubprocessError) as error:
+            parser.error(f"could not get OpenCode version: {error}")
+        opencode_version = version.stdout.strip()
+        if opencode_version != opencode_runner.VERSION:
+            parser.error(f"expected OpenCode {opencode_runner.VERSION}, got {opencode_version!r}")
+    else:
+        if args.variant is not None:
+            parser.error("--variant is supported only by OpenCode")
+        models = (args.models or "claude-haiku-5-5").split(",")
+        effort = args.effort or "high"
+        budget = args.max_budget_usd if args.max_budget_usd is not None else 5.0
+
     for repeat in range(1, args.repeats + 1):
-        for model in args.models.split(","):
+        for model in models:
             for condition in conditions:
                 for task_id in tasks:
-                    run_one(task_id, model, condition, args.effort, repeat,
-                            args.timeout, args.max_budget_usd, args.keep_workspace)
+                    run_one(task_id, model, condition, effort, repeat,
+                            args.timeout, budget, args.keep_workspace, harness=args.agent,
+                            opencode_binary=opencode_binary, opencode_version=opencode_version)
 
 
 if __name__ == "__main__":
