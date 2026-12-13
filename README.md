@@ -79,6 +79,24 @@ OpenCode использует отдельные каталоги конфигу
 запустите нужную модель с `--variant`. Ограничение времени задаёт `--timeout`.
 Денежный лимит `--max-budget-usd` поддерживает только Claude Code.
 
+Для [Cloud.ru Foundation Models](https://cloud.ru/docs/foundation-models/ug/topics/quickstart)
+передайте API-ключ в переменной `CLOUDRU_API_KEY` и добавьте префикс `cloudru/`
+к точному ID из [каталога моделей](https://cloud.ru/docs/foundation-models/ug/topics/overview__available__models).
+Выбирайте модели с Function Calling, чтобы агент мог читать и менять файлы и
+запускать тесты.
+
+    .venv/bin/python bench/run_agent.py --agent opencode --tasks t1_acl_delivery \
+        --models cloudru/Qwen/Qwen3-Coder-Next --conditions adr_in_repo \
+        --repeats 1 --timeout 300
+
+Для Qwen3-Coder-Next и `openai/gpt-oss-120b` раннер использует контекст из
+каталога Cloud.ru. Для других ID лимит контекста в раннере составляет 32 768
+токенов. Лимит ответа для Cloud.ru составляет 8 192 токена. Стоимость в
+артефактах и сводке отсутствует, поскольку OpenCode не получает тарифы Cloud.ru.
+
+Чтобы поручить запуск своему агенту, используйте пример запроса и порядок
+действий в [AGENTS.md](AGENTS.md).
+
 Условия эксперимента:
 
 | Условие | Что видит агент |

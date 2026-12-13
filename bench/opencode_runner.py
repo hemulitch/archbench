@@ -4,6 +4,12 @@ import json
 
 
 VERSION = "1.2.27"
+CLOUDRU_API_KEY = "CLOUDRU_API_KEY"
+CLOUDRU_BASE_URL = "https://foundation-models.api.cloud.ru/v1"
+CLOUDRU_CONTEXT = {
+    "Qwen/Qwen3-Coder-Next": 262_144,
+    "openai/gpt-oss-120b": 131_072,
+}
 CONFIG = {
     "share": "disabled",
     "autoupdate": False,
@@ -28,6 +34,32 @@ CONFIG = {
 }
 
 
+def run_config(model):
+    provider, _, model_id = model.partition("/")
+    if provider != "cloudru":
+        return CONFIG
+    return {
+        **CONFIG,
+        "provider": {
+            "cloudru": {
+                "name": "Cloud.ru Foundation Models",
+                "npm": "@ai-sdk/openai-compatible",
+                "env": [CLOUDRU_API_KEY],
+                "options": {"baseURL": CLOUDRU_BASE_URL},
+                "models": {
+                    model_id: {
+                        "tool_call": True,
+                        "limit": {
+                            "context": CLOUDRU_CONTEXT.get(model_id, 32_768),
+                            "output": 8_192,
+                        },
+                    },
+                },
+            },
+        },
+    }
+
+
 def command(binary, model, variant):
     args = [binary, "run", "--format", "json", "--agent", "build", "--model", model]
     if variant:
@@ -35,13 +67,13 @@ def command(binary, model, variant):
     return args
 
 
-def environment(env, state_dir):
+def environment(env, state_dir, config=CONFIG):
     env = {key: value for key, value in env.items() if not key.startswith("OPENCODE_")}
     return {
         **env,
         **{f"XDG_{kind.upper()}_HOME": str(state_dir / kind)
            for kind in ("config", "cache", "data", "state")},
-        "OPENCODE_CONFIG_CONTENT": json.dumps(CONFIG),
+        "OPENCODE_CONFIG_CONTENT": json.dumps(config),
         "OPENCODE_DISABLE_PROJECT_CONFIG": "1",
         "OPENCODE_DISABLE_CLAUDE_CODE": "1",
         "OPENCODE_DISABLE_DEFAULT_PLUGINS": "1",

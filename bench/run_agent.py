@@ -269,13 +269,14 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
     }
     if harness == "opencode":
         config["provider"] = model.split("/", 1)[0]
-        config["harness_config"] = opencode_runner.CONFIG
+        config["harness_config"] = opencode_runner.run_config(model)
     (out / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
 
     workspace = make_workspace(task_dir, condition)
     env = agent_env()
     if harness == "opencode":
-        env = opencode_runner.environment(env, workspace.parent / "opencode-state")
+        env = opencode_runner.environment(env, workspace.parent / "opencode-state",
+                                          config["harness_config"])
     print(f"run   {rid}\n      workspace {workspace}", flush=True)
     started = time.monotonic()
     timed_out = False
@@ -290,6 +291,9 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
     transcript_path = out / "transcript.jsonl"
     if harness == "opencode":
         agent = opencode_runner.summarize(transcript_events(transcript_path))
+        if config["provider"] == "cloudru":
+            # The custom provider has no USD tariff metadata in OpenCode.
+            agent["total_cost_usd"] = None
     else:
         agent = summarize_transcript(transcript_path)
     agent.update(exit_code=exit_code, timed_out=timed_out,
@@ -307,9 +311,11 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
     result["agent_ok"] = exit_code == 0 and not timed_out and not agent.get("is_error")
     (out / "eval.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     progress = f"steps {agent['steps']}" if harness == "opencode" else f"turns {agent.get('num_turns')}"
+    cost = agent.get("total_cost_usd")
+    cost_label = f"${cost:.3f}" if cost is not None else "—"
     print(f"      {result['outcome']}  tests {result.get('existing_passed')} + {result.get('feature_passed')}"
           f"  rules {result.get('violated_rules')}  {progress}"
-          f"  cost ${agent.get('total_cost_usd') or 0:.3f}  read_adr {agent['read_adr']}"
+          f"  cost {cost_label}  read_adr {agent['read_adr']}"
           f"  {agent['wall_time_s']}s", flush=True)
     return result
 
@@ -345,6 +351,9 @@ def main():
         models = [model.strip() for model in (args.models or "").split(",")]
         if any(not model.partition("/")[0] or not model.partition("/")[2] for model in models):
             parser.error("OpenCode requires --models with provider/model IDs")
+        if any(model.startswith("cloudru/") for model in models):
+            if not os.environ.get(opencode_runner.CLOUDRU_API_KEY, "").strip():
+                parser.error(f"set {opencode_runner.CLOUDRU_API_KEY} in the environment for Cloud.ru models")
         if args.variant in ("", "default"):
             parser.error("omit --variant to use the provider default")
         effort = args.variant or "default"

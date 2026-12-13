@@ -54,6 +54,7 @@ def load_runs(reevaluate):
 def metrics(group):
     n = len(group)
     functional = [r for r in group if r["eval"]["functional"]]
+    costs = [r["agent"].get("total_cost_usd") for r in group]
     count = lambda outcome: sum(r["eval"]["outcome"] == outcome for r in group)
     share = lambda part, whole: part / whole if whole else None
     return {
@@ -64,7 +65,7 @@ def metrics(group):
         "U_undetermined_among_functional": share(count("solved_undetermined"), len(functional)),
         "agent_failures": sum(not r["eval"].get("agent_ok", True) for r in group),
         "read_adr": share(sum(bool(r["agent"].get("read_adr")) for r in group), n),
-        "cost_usd": round(sum(r["agent"].get("total_cost_usd") or 0 for r in group), 4),
+        "cost_usd": round(sum(costs), 4) if costs and None not in costs else None,
     }
 
 
@@ -117,11 +118,12 @@ def build(runs):
               ("M1_functional", "M2_clean", "M3_violating_among_functional", "U_undetermined_among_functional")}
         summary.append({"setup": dict(zip(("agent", "model", "condition", "effort"), setup)),
                         "metrics": m, "spread": sp})
+        cost_label = "—" if m["cost_usd"] is None else f"{m['cost_usd']:.2f}"
         lines.append(
             f"| {' | '.join(setup)} | {m['runs']} | {with_spread(sp['M1_functional'])}"
             f" | {with_spread(sp['M2_clean'])} | {with_spread(sp['M3_violating_among_functional'])}"
             f" | {with_spread(sp['U_undetermined_among_functional'])} | {pct(m['read_adr'])}"
-            f" | {m['agent_failures']} | {m['cost_usd']:.2f} |"
+            f" | {m['agent_failures']} | {cost_label} |"
         )
 
     lines += ["", "## По задачам", "",
