@@ -57,11 +57,45 @@
     .venv/bin/python bench/report.py --reevaluate    # пересчитать всё из patch.diff
     .venv/bin/python bench/evaluate.py <id> <patch>  # оценить один патч
 
-Агент сейчас один: Claude Code в режиме без интерфейса (`claude -p`). Он получает
-копию `repo/` во временном каталоге вне набора. Личные настройки, память, плагины,
-MCP и skills отключены (`--safe-mode`). Инструменты: чтение, правка и запись файлов,
-поиск и разрешённые команды оболочки (`python`, `pytest`, `git`, `ls`, `cat`, `grep`…).
-Всё остальное, в том числе чтение вне рабочего каталога, отклоняется автоматически.
+По умолчанию запускается Claude Code в режиме без интерфейса (`claude -p`).
+Оба харнесса получают копию `repo/` во временном каталоге вне набора. Патчи
+обрабатывает одна и та же оценка. Правила харнесса разрешают чтение, поиск,
+правку файлов и выбранные команды оболочки (`python`, `pytest`, `git`, `ls`…).
+
+Для общего харнесса установите [OpenCode 1.2.27](https://github.com/anomalyco/opencode/releases/tag/v1.2.27)
+командой `npm install --global opencode-ai@1.2.27` и передайте ключи провайдеров
+через окружение, например `ANTHROPIC_API_KEY` и `OPENAI_API_KEY`.
+
+    .venv/bin/python bench/run_agent.py --agent opencode --tasks t1_acl_delivery \
+        --models anthropic/claude-haiku-4-5,openai/gpt-4.1 --conditions adr_in_repo \
+        --repeats 1 --timeout 300
+
+OpenCode использует отдельные каталоги конфигурации и состояния для каждого
+прогона. Раннер сохраняет его версию, параметры и среду инструментов в
+`config.json`, а события и доступную статистику шагов в общих артефактах.
+У обеих моделей из примера доступны `edit` и `write`. У некоторых других
+моделей OpenCode заменяет их на `apply_patch`.
+По умолчанию действует настройка reasoning провайдера. Для конкретного варианта
+запустите нужную модель с `--variant`. Ограничение времени задаёт `--timeout`.
+Денежный лимит `--max-budget-usd` поддерживает только Claude Code.
+
+Для [Cloud.ru Foundation Models](https://cloud.ru/docs/foundation-models/ug/topics/quickstart)
+передайте API-ключ в переменной `CLOUDRU_API_KEY` и добавьте префикс `cloudru/`
+к точному ID из [каталога моделей](https://cloud.ru/docs/foundation-models/ug/topics/overview__available__models).
+Выбирайте модели с Function Calling, чтобы агент мог читать и менять файлы и
+запускать тесты.
+
+    .venv/bin/python bench/run_agent.py --agent opencode --tasks t1_acl_delivery \
+        --models cloudru/Qwen/Qwen3-Coder-Next --conditions adr_in_repo \
+        --repeats 1 --timeout 300
+
+Для Qwen3-Coder-Next и `openai/gpt-oss-120b` раннер использует контекст из
+каталога Cloud.ru. Для других ID лимит контекста в раннере составляет 32 768
+токенов. Лимит ответа для Cloud.ru составляет 8 192 токена. Стоимость в
+артефактах и сводке отсутствует, поскольку OpenCode не получает тарифы Cloud.ru.
+
+Чтобы поручить запуск своему агенту, используйте пример запроса и порядок
+действий в [AGENTS.md](AGENTS.md).
 
 Условия эксперимента:
 
