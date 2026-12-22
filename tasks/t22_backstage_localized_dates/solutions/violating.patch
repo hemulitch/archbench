@@ -1,0 +1,35 @@
+diff --git a/plugins/catalog-unprocessed-entities/src/components/FailedEntities.tsx b/plugins/catalog-unprocessed-entities/src/components/FailedEntities.tsx
+--- a/plugins/catalog-unprocessed-entities/src/components/FailedEntities.tsx
++++ b/plugins/catalog-unprocessed-entities/src/components/FailedEntities.tsx
+@@ -89,22 +89,15 @@
+   return null;
+ };
+ 
+-/**
+- * Converts input datetime which lacks timezone info into user's local time so that they can
+- * easily understand the times.
+- */
+-const convertTimeToLocalTimezone = (strDateTime: string | Date) => {
+-  const dateTime = DateTime.fromFormat(
+-    strDateTime.toLocaleString(),
+-    'yyyy-MM-dd hh:mm:ss',
+-    {
+-      zone: 'UTC',
+-    },
+-  );
+-
+-  const dateTimeLocalTz = dateTime.setZone(DateTime.local().zoneName);
+-
+-  return dateTimeLocalTz.toFormat('yyyy-MM-dd hh:mm:ss ZZZZ');
++/** Convert an ISO timestamp or Date to the user's local time zone. */
++export const convertTimeToLocalTimezone = (dateTime: string | Date) => {
++  const zone = DateTime.local().zoneName;
++  const localTime =
++    typeof dateTime === 'string'
++      ? DateTime.fromISO(dateTime, { zone })
++      : DateTime.fromJSDate(dateTime, { zone });
++
++  return localTime.toFormat('yyyy-MM-dd hh:mm:ss ZZZZ');
+ };
+ 
+ export const FailedEntities = () => {

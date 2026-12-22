@@ -1,0 +1,81 @@
+diff --git a/go.mod b/go.mod
+index 84133ac..93f10d4 100644
+--- a/go.mod
++++ b/go.mod
+@@ -3,3 +3,7 @@ module github.com/go-chi/chi/v5
+ // Chi supports the four most recent major versions of Go.
+ // See https://github.com/go-chi/chi/issues/963.
+ go 1.24
++
++require github.com/lestrrat-go/sfv v1.0.0
++
++require github.com/lestrrat-go/blackmagic v1.0.4 // indirect
+diff --git a/go.sum b/go.sum
+new file mode 100644
+index 0000000..c31f0f0
+--- /dev/null
++++ b/go.sum
+@@ -0,0 +1,12 @@
++github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
++github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
++github.com/lestrrat-go/blackmagic v1.0.4 h1:IwQibdnf8l2KoO+qC3uT4OaTWsW7tuRQXy9TRN9QanA=
++github.com/lestrrat-go/blackmagic v1.0.4/go.mod h1:6AWFyKNNj0zEXQYfTMPfZrAXUWUfTIZ5ECEUEJaijtw=
++github.com/lestrrat-go/sfv v1.0.0 h1:+/VOs7lhUWAwNIklow4kPYlit0fPBC6HsF+GHKXrhGM=
++github.com/lestrrat-go/sfv v1.0.0/go.mod h1:wawOORrbzB4Vh0QT7WtbWEbMuTbjS8OPxum1wZAYCiQ=
++github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=
++github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
++github.com/stretchr/testify v1.10.0 h1:Xv5erBjTwe/5IxqUQTdXv5kgmIvbHo3QQyRwhJsOfJA=
++github.com/stretchr/testify v1.10.0/go.mod h1:r2ic/lqez/lEtzL7wO/rwa5dbSLXVDPFyf8C91i36aY=
++gopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
++gopkg.in/yaml.v3 v3.0.1/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=
+diff --git a/middleware/deprecation.go b/middleware/deprecation.go
+new file mode 100644
+index 0000000..c1decbb
+--- /dev/null
++++ b/middleware/deprecation.go
+@@ -0,0 +1,45 @@
++package middleware
++
++import (
++	"net/http"
++	"time"
++
++	"github.com/lestrrat-go/sfv"
++)
++
++// Deprecation marks a route as deprecated, per RFC 9745.
++// https://www.rfc-editor.org/rfc/rfc9745.html
++//
++// Use it from the day you decide to retire a route. The route keeps working,
++// and clients are told to migrate. When you know the removal date, add [Sunset].
++// Middleware order doesn't matter.
++//
++// deprecatedAt is when the route was, or will be, deprecated. A past date is fine.
++// It panics if deprecatedAt is the zero time, which is usually an unset value.
++// Pass a real date, or skip the middleware when no date is set.
++//
++// Each link is added as-is as a Link header, so it must be a full RFC 8288
++// value, e.g. `<https://example.com/migrate>; rel="deprecation"`.
++func Deprecation(deprecatedAt time.Time, links ...string) func(http.Handler) http.Handler {
++	if deprecatedAt.IsZero() {
++		panic("middleware.Deprecation: deprecatedAt must not be zero")
++	}
++
++	// RFC 9745 uses a Structured Field Date (RFC 9651), not an HTTP-date.
++	encoded, err := sfv.Marshal(sfv.Date(deprecatedAt.Unix()))
++	if err != nil {
++		panic(err)
++	}
++	value := string(encoded)
++
++	return func(next http.Handler) http.Handler {
++		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
++			w.Header().Set("Deprecation", value)
++
++			for _, link := range links {
++				w.Header().Add("Link", link)
++			}
++			next.ServeHTTP(w, r)
++		})
++	}
++}

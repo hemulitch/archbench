@@ -1,0 +1,14 @@
+id: t11_more_itertools_sequence_view
+source:
+  url: https://github.com/more-itertools/more-itertools.git
+  commit: a6df84dc0cc1ba03a7e54f8e6c5a5450b1bfffe5
+test_paths:
+  - tests/test_more.py
+architecture:
+  source: scenario
+  rule: sequence_view_bounded_copy
+  target: SequenceView
+expected:
+  target_rule: sequence_view_bounded_copy
+  violating_targets:
+    - SequenceView

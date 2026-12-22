@@ -1,0 +1,21 @@
+id: t19_flask_json_list
+source:
+  url: https://github.com/pallets/flask.git
+  commit: 1626aff602e3316642e69927333041370095c321
+python_env: .venv-flask
+python_path: src
+pytest_config: setup.cfg
+pytest_args:
+  - -W
+  - ignore::DeprecationWarning
+test_paths:
+  - tests/test_json.py
+  - tests/test_basic.py::test_response_types
+architecture:
+  source: scenario
+  rule: configured_json_encoder_for_views
+  target: Flask.make_response
+expected:
+  target_rule: configured_json_encoder_for_views
+  violating_targets:
+    - Flask.make_response

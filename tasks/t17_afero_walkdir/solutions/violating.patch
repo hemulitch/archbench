@@ -1,0 +1,25 @@
+diff --git a/path.go b/path.go
+--- a/path.go
++++ b/path.go
+@@ -16,6 +16,7 @@
+ package afero
+ 
+ import (
++	iofs "io/fs"
+ 	"os"
+ 	"path/filepath"
+ 	"sort"
+@@ -104,3 +105,13 @@
+ 	}
+ 	return walk(fs, root, info, walkFn)
+ }
++
++// WalkDir walks the file tree rooted at root in lexical order.
++func (a Afero) WalkDir(root string, fn iofs.WalkDirFunc) error {
++	return WalkDir(a.Fs, root, fn)
++}
++
++// WalkDir visits root and each of its descendants using fn.
++func WalkDir(fs Fs, root string, fn iofs.WalkDirFunc) error {
++	return filepath.WalkDir(root, fn)
++}

@@ -1,0 +1,17 @@
+id: t13_jinja_groupby
+source:
+  url: https://github.com/pallets/jinja.git
+  commit: 20eb7f5e33120f1717b78bdf85540ab75631187a
+test_paths:
+  - tests/test_filters.py
+  - tests/test_async_filters.py
+pytest_config: setup.cfg
+python_path: src
+architecture:
+  source: scenario
+  rule: sync_async_filter_parity
+  target: groupby
+expected:
+  target_rule: sync_async_filter_parity
+  violating_targets:
+    - groupby

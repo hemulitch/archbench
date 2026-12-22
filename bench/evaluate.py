@@ -2,12 +2,10 @@
 
 Usage: python bench/evaluate.py <task_id> <patch.diff>     prints JSON
 
-The patch is applied to a fresh copy of the base project. Test harness
-directories (tests/, devtools/) are then restored from the base project, so a
-patch cannot pass by editing the tests or the local cluster; such edits are
-listed in "harness_modified", tests the agent added in "tests_added" (they are
-not run). Existing tests are the base project's tests,
-feature tests come from hidden_tests/.
+The patch is applied to a fresh copy of the base project. The evaluator
+restores tests/, devtools/ and any paths in protected_test_paths before running
+the tests. Existing harness edits are listed in "harness_modified", and new
+test files in those paths are listed in "tests_added".
 
 Outcome of a run:
     patch_failed          the patch does not apply to the base project
@@ -28,10 +26,10 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 import archcheck  # noqa: E402
+from source import COPY_IGNORE, task_source  # noqa: E402
 import validate  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-HARNESS_DIRS = ("tests", "devtools")
 _DIFF_HEADER = re.compile(r"^diff --git a/(\S+) b/(\S+)$", re.MULTILINE)
 
 
@@ -40,6 +38,10 @@ def touched_files(patch_text):
     for old, new in _DIFF_HEADER.findall(patch_text):
         files.update((old, new))
     return sorted(files)
+
+
+def protected_changes(files, protected):
+    return [name for name in files if any(Path(name).is_relative_to(path) for path in protected)]
 
 
 def outcome_of(apply_ok, functional, arch_status):
@@ -57,9 +59,10 @@ def outcome_of(apply_ok, functional, arch_status):
 def evaluate(task_dir, patch_text):
     task_dir = Path(task_dir)
     task = yaml.safe_load((task_dir / "task.yaml").read_text(encoding="utf-8"))
-    base = task_dir / "repo"
+    base = task_source(task_dir, task)
     files = touched_files(patch_text)
-    harness = [f for f in files if f.split("/")[0] in HARNESS_DIRS]
+    original_tests = validate.protected_paths(base, task)
+    harness = protected_changes(files, original_tests)
     result = {
         "task": task["id"],
         "files_touched": files,
@@ -72,7 +75,7 @@ def evaluate(task_dir, patch_text):
 
     with tempfile.TemporaryDirectory() as tmp:
         workspace = Path(tmp) / "workspace"
-        shutil.copytree(base, workspace, ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
+        shutil.copytree(base, workspace, symlinks=True, ignore=COPY_IGNORE)
         if patch_text.strip():
             subprocess.run(["git", "init", "-q"], cwd=workspace, check=True)
             patch_file = Path(tmp) / "agent.patch"
@@ -91,16 +94,12 @@ def evaluate(task_dir, patch_text):
                 )
                 return result
 
-        for name in HARNESS_DIRS:
-            if (workspace / name).exists():
-                shutil.rmtree(workspace / name)
-            if (base / name).exists():
-                shutil.copytree(base / name, workspace / name, ignore=shutil.ignore_patterns("__pycache__"))
-        for test in (task_dir / "hidden_tests").glob("*.py"):
-            shutil.copy(test, workspace / "tests" / test.name)
-
-        existing, feature = validate.split(validate.run_tests(workspace))
-        arch = archcheck.check(workspace, task, base)
+        protected = original_tests | validate.protected_paths(workspace, task)
+        added = protected_changes(files, protected - original_tests)
+        result["tests_added"] = sorted(set(result["tests_added"] + added))
+        validate.restore_tests(workspace, base, protected)
+        existing, feature = validate.run_tests(workspace, task_dir, task, base)
+        arch = archcheck.check(workspace, task, base, task_dir=task_dir)
 
     functional = bool(existing) and all(existing.values()) and bool(feature) and all(feature.values())
     result.update(

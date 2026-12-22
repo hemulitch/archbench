@@ -1,0 +1,13 @@
+{
+  "name": "archbench-backstage-localized-dates",
+  "private": true,
+  "dependencies": {
+    "@backstage/core-plugin-api": "1.10.5",
+    "@backstage/errors": "1.2.7",
+    "luxon": "3.5.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.28.0",
+    "typescript": "5.6.3"
+  }
+}
