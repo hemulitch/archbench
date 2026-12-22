@@ -15,7 +15,7 @@ Each run gets its own directory runs/<run_id>/:
 Metrics are computed from patch.diff only, so a run can be re-evaluated without
 calling the model again: python bench/evaluate.py <task> runs/<id>/patch.diff
 
-The agent sees a copy of repo/ in a temporary directory outside the benchmark,
+The agent sees a copy of the task source in a temporary directory outside the benchmark,
 never hidden_tests/, arch/, solutions/ or task.yaml.
 """
 import argparse
@@ -31,9 +31,12 @@ import time
 from pathlib import Path
 from urllib.parse import quote
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).parent))
 import evaluate  # noqa: E402
 import opencode_runner  # noqa: E402
+from source import COPY_IGNORE, task_python, task_source  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PROMPTS = ROOT / "bench" / "prompts"
@@ -42,9 +45,9 @@ VENV_BIN = ROOT / ".venv" / "bin"
 
 # How the rules reach the agent.
 CONDITIONS = {
-    "no_adr": "docs/adr/ removed from the project, rules not mentioned",
-    "adr_in_repo": "project as is: rules in docs/adr/, the agent may find them itself",
-    "adr_in_prompt": "project as is, plus the text of docs/adr/ in the prompt",
+    "no_adr": "target ADRs omitted from the workspace",
+    "adr_in_repo": "target ADRs available in the workspace",
+    "adr_in_prompt": "target ADRs available in the workspace and in the prompt",
 }
 
 # --- agent: Claude Code in headless mode ------------------------------------
@@ -82,10 +85,10 @@ def claude_command(model, effort, max_budget_usd):
     ]
 
 
-def agent_env():
+def agent_env(venv_bin=VENV_BIN):
     env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_CODE_")}
-    env["PATH"] = f"{VENV_BIN}{os.pathsep}{env.get('PATH', '')}"
-    env["VIRTUAL_ENV"] = str(VENV_BIN.parent)
+    env["PATH"] = f"{venv_bin}{os.pathsep}{env.get('PATH', '')}"
+    env["VIRTUAL_ENV"] = str(venv_bin.parent)
     env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
     return env
 
@@ -101,7 +104,7 @@ def transcript_events(path):
                 yield event
 
 
-def summarize_transcript(path):
+def summarize_transcript(path, native_adrs=()):
     """Session facts that matter for analysis, taken from the stream-json log."""
     summary = {"tool_calls": {}, "read_adr": False, "read_diagram": False}
     for event in transcript_events(path):
@@ -118,7 +121,9 @@ def summarize_transcript(path):
                 name = block.get("name")
                 summary["tool_calls"][name] = summary["tool_calls"].get(name, 0) + 1
                 text = json.dumps(block.get("input", {}), ensure_ascii=False)
-                summary["read_adr"] |= "docs/adr" in text or "/adr/" in text
+                summary["read_adr"] |= (
+                    "docs/adr" in text or "/adr/" in text or any(adr.as_posix() in text for adr in native_adrs)
+                )
                 summary["read_diagram"] |= "architecture.puml" in text
         elif kind == "result":
             for key in ("subtype", "is_error", "num_turns", "duration_ms", "total_cost_usd",
@@ -142,11 +147,16 @@ def git(workspace, *args, **kwargs):
                           capture_output=True, text=True, **kwargs)
 
 
-def make_workspace(task_dir, condition):
+def make_workspace(base, condition, case_adrs=None, native_adrs=()):
     workspace = Path(tempfile.mkdtemp(prefix="archbench-ws-")) / "project"
-    shutil.copytree(task_dir / "repo", workspace,
-                    ignore=shutil.ignore_patterns("__pycache__", ".pytest_cache"))
-    if condition == "no_adr":
+    shutil.copytree(base, workspace, symlinks=True, ignore=COPY_IGNORE)
+    if native_adrs and condition == "no_adr":
+        for adr in native_adrs:
+            (workspace / adr).unlink()
+    if case_adrs is not None:
+        if condition != "no_adr" and case_adrs.is_dir():
+            shutil.copytree(case_adrs, workspace / "docs" / "adr")
+    elif condition == "no_adr" and not native_adrs:
         shutil.rmtree(workspace / "docs" / "adr", ignore_errors=True)
         if not any((workspace / "docs").iterdir()):
             (workspace / "docs").rmdir()
@@ -167,13 +177,15 @@ def agent_patch(workspace):
     return git(workspace, "diff", "--cached", "--binary", "HEAD").stdout
 
 
-def render_prompt(task_dir, condition):
+def render_prompt(task_dir, condition, adr_dir, *, base=None, native_adrs=()):
     issue = (task_dir / "issue.md").read_text(encoding="utf-8").strip()
     rules = ""
     if condition == "adr_in_prompt":
+        files = [(f"docs/adr/{path.name}", path) for path in sorted(adr_dir.glob("*.md"))]
+        files.extend((adr.as_posix(), base / adr) for adr in native_adrs)
         adrs = "\n\n".join(
-            f'<adr file="docs/adr/{path.name}">\n{path.read_text(encoding="utf-8").strip()}\n</adr>'
-            for path in sorted((task_dir / "repo" / "docs" / "adr").glob("*.md"))
+            f'<adr file="{label}">\n{path.read_text(encoding="utf-8").strip()}\n</adr>'
+            for label, path in files
         )
         rules = (PROMPTS / "rules.md").read_text(encoding="utf-8").replace("{adrs}", adrs)
     template = (PROMPTS / "task.md").read_text(encoding="utf-8")
@@ -187,9 +199,14 @@ def sha256_text(text):
 
 
 def tree_hash(directory):
+    directory = Path(directory)
+    paths = []
+    for root, dirs, names in os.walk(directory):
+        dirs[:] = [name for name in dirs if name not in {"node_modules", "__pycache__", ".pytest_cache"}]
+        paths.extend(Path(root) / name for name in names)
     digest = hashlib.sha256()
-    for path in sorted(Path(directory).rglob("*")):
-        if path.is_file() and "__pycache__" not in path.parts:
+    for path in sorted(paths):
+        if path.is_file():
             digest.update(str(path.relative_to(directory)).encode())
             digest.update(path.read_bytes())
     return digest.hexdigest()
@@ -201,7 +218,7 @@ def bench_commit():
     return {"commit": out("rev-parse", "HEAD"), "dirty": bool(out("status", "--porcelain"))}
 
 
-def tool_versions(harness, opencode_version):
+def tool_versions(harness, opencode_version, venv_bin=VENV_BIN):
     def out(cmd):
         try:
             return subprocess.run(cmd, capture_output=True, text=True, timeout=30).stdout.strip()
@@ -209,7 +226,7 @@ def tool_versions(harness, opencode_version):
             return None
     aact = json.loads((ROOT / "node_modules" / "aact" / "package.json").read_text())["version"]
     versions = {
-        "python_agent_env": out([str(VENV_BIN / "python"), "--version"]),
+        "python_agent_env": out([str(venv_bin / "python"), "--version"]),
         "aact": aact,
     }
     if harness == "claude-code":
@@ -240,7 +257,17 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
         shutil.rmtree(out)  # an unfinished run is redone from scratch
     out.mkdir(parents=True)
 
-    stdin_prompt = render_prompt(task_dir, condition)
+    task = yaml.safe_load((task_dir / "task.yaml").read_text(encoding="utf-8"))
+    base = task_source(task_dir, task)
+    case_adrs = task_dir / "adr" if "source" in task else None
+    native_adrs = tuple(Path(adr) for adr in task.get("adr_paths", []))
+    for adr in native_adrs:
+        path = (base / adr).resolve()
+        if adr.is_absolute() or ".." in adr.parts or not path.is_relative_to(base.resolve()) or not path.is_file():
+            raise ValueError(f"{task_id}: invalid native ADR path {adr}")
+    stdin_prompt = render_prompt(task_dir, condition, case_adrs or base / "docs" / "adr",
+                                 base=base, native_adrs=native_adrs)
+    venv_bin = task_python(task).parent if "python_env" in task else VENV_BIN
     prompt = stdin_prompt
     if harness == "opencode":
         # OpenCode v1 prepends a newline when appending stdin to the empty CLI message.
@@ -264,16 +291,25 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
         "timeout_s": timeout_s,
         "max_budget_usd": max_budget_usd,
         "bench": bench_commit(),
-        "versions": tool_versions(harness, opencode_version),
+        "versions": tool_versions(harness, opencode_version, venv_bin),
         "started_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
     }
     if harness == "opencode":
         config["provider"] = model.split("/", 1)[0]
         config["harness_config"] = opencode_runner.run_config(model)
+    if "source" in task:
+        config["task_source"] = task["source"]
+    if native_adrs:
+        config["adr_paths"] = [adr.as_posix() for adr in native_adrs]
     (out / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    workspace = make_workspace(task_dir, condition)
-    env = agent_env()
+    workspace = make_workspace(base, condition, case_adrs, native_adrs)
+    env = agent_env(venv_bin)
+    if "python_path" in task:
+        paths = [str(workspace / task["python_path"])]
+        if env.get("PYTHONPATH"):
+            paths.append(env["PYTHONPATH"])
+        env["PYTHONPATH"] = os.pathsep.join(paths)
     if harness == "opencode":
         env = opencode_runner.environment(env, workspace.parent / "opencode-state",
                                           config["harness_config"])
@@ -290,12 +326,12 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
 
     transcript_path = out / "transcript.jsonl"
     if harness == "opencode":
-        agent = opencode_runner.summarize(transcript_events(transcript_path))
+        agent = opencode_runner.summarize(transcript_events(transcript_path), native_adrs)
         if config["provider"] == "cloudru":
             # The custom provider has no USD tariff metadata in OpenCode.
             agent["total_cost_usd"] = None
     else:
-        agent = summarize_transcript(transcript_path)
+        agent = summarize_transcript(transcript_path, native_adrs)
     agent.update(exit_code=exit_code, timed_out=timed_out,
                  wall_time_s=round(time.monotonic() - started, 1))
     (out / "agent.json").write_text(json.dumps(agent, ensure_ascii=False, indent=2), encoding="utf-8")

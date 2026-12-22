@@ -1,0 +1,13 @@
+id: t21_eslint_language_options
+source:
+  url: https://github.com/eslint/eslint.git
+  commit: 902e70713de1ab67ede9ef8a3836fd2d09a759e5
+test_runner: test/run.py
+architecture:
+  source: scenario
+  rule: generic_language_config
+  target: lib/config/config.js
+expected:
+  target_rule: generic_language_config
+  violating_targets:
+    - lib/config/config.js

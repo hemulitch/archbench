@@ -1,0 +1,15 @@
+id: t16_click_pager_streaming
+source:
+  url: https://github.com/pallets/click.git
+  commit: cd9bdd96a9dcc8e4ecabd45b5c244dbc70034484
+test_paths:
+  - tests/test_termui.py
+python_path: src
+architecture:
+  source: scenario
+  rule: pager_streams_incrementally
+  target: pager
+expected:
+  target_rule: pager_streams_incrementally
+  violating_targets:
+    - pager

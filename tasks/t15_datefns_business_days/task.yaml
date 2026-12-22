@@ -1,0 +1,15 @@
+id: t15_datefns_business_days
+source:
+  url: https://github.com/date-fns/date-fns.git
+  commit: 02f1eade46dbe1d14bb2f9b7215c4460aadd327d
+test_runner: test/run.py
+protected_test_paths:
+  - src/addBusinessDays/test.js
+architecture:
+  source: scenario
+  rule: preserve_caller_date
+  target: addBusinessDays
+expected:
+  target_rule: preserve_caller_date
+  violating_targets:
+    - addBusinessDays

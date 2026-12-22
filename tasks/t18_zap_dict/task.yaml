@@ -1,0 +1,15 @@
+id: t18_zap_dict
+source:
+  url: https://github.com/uber-go/zap.git
+  commit: 5da873679bedb9758622225a4bd400efc3ff7a83
+test_runner: test/run.py
+protected_test_paths:
+  - "**/*_test.go"
+architecture:
+  source: scenario
+  rule: deferred_field_serialization
+  target: zap
+expected:
+  target_rule: deferred_field_serialization
+  violating_targets:
+    - zap

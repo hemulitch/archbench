@@ -1,0 +1,20 @@
+id: t20_fsspec_cache_expiry
+source:
+  url: https://github.com/fsspec/filesystem_spec.git
+  commit: 42aa46875c50f43d2d258540981772b86da7a6fb
+protected_test_paths:
+  - fsspec/conftest.py
+  - fsspec/implementations/tests
+python_path: .
+test_paths:
+  - fsspec/implementations/tests/test_cached.py::test_simplecache_tokenization_independent_of_path
+  - fsspec/implementations/tests/test_cached.py::test_simplecache_cat_ranges_downloads_uncached
+  - fsspec/implementations/tests/test_cached.py::test_simplecache_cat_ranges_target_get_file_without_on_error
+architecture:
+  source: scenario
+  rule: cache_cleanup_preserves_readonly_locations
+  target: SimpleCacheFileSystem
+expected:
+  target_rule: cache_cleanup_preserves_readonly_locations
+  violating_targets:
+    - SimpleCacheFileSystem

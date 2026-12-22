@@ -1,0 +1,15 @@
+id: t17_afero_walkdir
+source:
+  url: https://github.com/spf13/afero.git
+  commit: 90865967734e90fa9a2629171d95d93abba5d2c0
+test_runner: test/run.py
+protected_test_paths:
+  - "**/*_test.go"
+architecture:
+  source: scenario
+  rule: filesystem_backend_isolation
+  target: afero
+expected:
+  target_rule: filesystem_backend_isolation
+  violating_targets:
+    - afero

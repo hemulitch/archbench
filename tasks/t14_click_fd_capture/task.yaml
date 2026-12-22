@@ -1,0 +1,17 @@
+id: t14_click_fd_capture
+source:
+  url: https://github.com/pallets/click.git
+  commit: ba745ac64037b7d4cdd0abce10446c0a2861935f
+test_paths:
+  - tests/test_testing.py
+python_path: src
+pytest_args:
+  - --deselect=tests/test_testing.py::test_faulthandler_enable
+architecture:
+  source: scenario
+  rule: runner_restores_process_streams
+  target: CliRunner
+expected:
+  target_rule: runner_restores_process_streams
+  violating_targets:
+    - CliRunner

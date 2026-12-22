@@ -1,0 +1,15 @@
+id: t12_picocolors_bright
+source:
+  url: https://github.com/alexeyraspopov/picocolors.git
+  commit: 9dd71a05b6674058ec0e1d3dec62c2afe93fb472
+test_runner: test/run.py
+protected_test_paths:
+  - tests
+architecture:
+  source: scenario
+  rule: browser_entry_independence
+  target: picocolors.browser
+expected:
+  target_rule: browser_entry_independence
+  violating_targets:
+    - picocolors.browser

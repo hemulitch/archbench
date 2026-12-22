@@ -2,3 +2,13 @@ flask>=3.0
 requests>=2.31
 pyyaml>=6.0
 pytest>=8.0
+
+# HTTPX decoder case. The upstream pytest configuration references Trio.
+anyio
+brotli
+chardet
+httpcore==1.*
+packaging
+sniffio
+trio
+zstandard>=0.18.0

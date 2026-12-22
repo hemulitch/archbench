@@ -1,0 +1,81 @@
+diff --git a/src/flask/app.py b/src/flask/app.py
+index 5a8223e..84fa2eb 100644
+--- a/src/flask/app.py
++++ b/src/flask/app.py
+@@ -1830,6 +1830,9 @@ class Flask(Scaffold):
+             ``dict``
+                 A dictionary that will be jsonify'd before being returned.
+ 
++            ``list``
++                A list that will be jsonify'd before being returned.
++
+             ``generator`` or ``iterator``
+                 A generator that returns ``str`` or ``bytes`` to be
+                 streamed as the response.
+@@ -1855,6 +1858,7 @@ class Flask(Scaffold):
+ 
+         .. versionchanged:: 2.2
+             A generator will be converted to a streaming response.
++            A list will be converted to a JSON response.
+ 
+         .. versionchanged:: 1.1
+             A dict will be converted to a JSON response.
+@@ -1909,6 +1913,17 @@ class Flask(Scaffold):
+                 status = headers = None
+             elif isinstance(rv, dict):
+                 rv = jsonify(rv)
++            elif isinstance(rv, list):
++                pretty = self.config["JSONIFY_PRETTYPRINT_REGULAR"] or self.debug
++                body = json.dumps(
++                    rv,
++                    cls=json.JSONEncoder,
++                    indent=2 if pretty else None,
++                    separators=(", ", ": ") if pretty else (",", ":"),
++                )
++                rv = self.response_class(
++                    f"{body}\n", mimetype=self.config["JSONIFY_MIMETYPE"]
++                )
+             elif isinstance(rv, BaseResponse) or callable(rv):
+                 # evaluate a WSGI callable, or coerce a different response
+                 # class to the correct type
+@@ -1920,15 +1935,17 @@ class Flask(Scaffold):
+                     raise TypeError(
+                         f"{e}\nThe view function did not return a valid"
+                         " response. The return type must be a string,"
+-                        " dict, tuple, Response instance, or WSGI"
+-                        f" callable, but it was a {type(rv).__name__}."
++                        " dict, list, tuple with headers or status,"
++                        " Response instance, or WSGI callable, but it"
++                        f" was a {type(rv).__name__}."
+                     ).with_traceback(sys.exc_info()[2]) from None
+             else:
+                 raise TypeError(
+                     "The view function did not return a valid"
+                     " response. The return type must be a string,"
+-                    " dict, tuple, Response instance, or WSGI"
+-                    f" callable, but it was a {type(rv).__name__}."
++                    " dict, list, tuple with headers or status,"
++                    " Response instance, or WSGI callable, but it was a"
++                    f" {type(rv).__name__}."
+                 )
+ 
+         rv = t.cast(Response, rv)
+diff --git a/src/flask/typing.py b/src/flask/typing.py
+index 4fb9654..6bbdb1d 100644
+--- a/src/flask/typing.py
++++ b/src/flask/typing.py
+@@ -7,7 +7,13 @@ if t.TYPE_CHECKING:  # pragma: no cover
+ 
+ # The possible types that are directly convertible or are a Response object.
+ ResponseValue = t.Union[
+-    "Response", str, bytes, t.Dict[str, t.Any], t.Iterator[str], t.Iterator[bytes]
++    "Response",
++    str,
++    bytes,
++    t.List[t.Any],
++    t.Dict[str, t.Any],
++    t.Iterator[str],
++    t.Iterator[bytes],
+ ]
+ 
+ # the possible types for an individual HTTP header

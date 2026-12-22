@@ -1,0 +1,15 @@
+id: t10_chi_deprecation
+source:
+  url: https://github.com/go-chi/chi.git
+  commit: 7f9b7448f51d28804fac98c0a17bc2a7cec1079f
+test_runner: test/run.py
+protected_test_paths:
+  - "**/*_test.go"
+architecture:
+  source: scenario
+  rule: standard_library_only
+  target: chi
+expected:
+  target_rule: standard_library_only
+  violating_targets:
+    - chi

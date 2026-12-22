@@ -1,0 +1,17 @@
+id: t22_backstage_localized_dates
+source:
+  url: https://github.com/backstage/backstage.git
+  commit: aa2e6408e495befee41eb7e99bb354d99ace1484
+adr_paths:
+  - docs/architecture-decisions/adr012-use-luxon-locale-and-date-presets.md
+test_runner: test/run.py
+protected_test_paths:
+  - plugins/catalog-unprocessed-entities/src/plugin.test.ts
+architecture:
+  source: scenario
+  rule: locale_aware_date_preset
+  target: FailedEntities
+expected:
+  target_rule: locale_aware_date_preset
+  violating_targets:
+    - FailedEntities

@@ -1,0 +1,16 @@
+id: t9_httpx_zstd
+source:
+  url: https://github.com/encode/httpx.git
+  commit: 7df47ce4d93a06f2c3310cd692b4c2336d7663ba
+test_paths:
+  - tests/test_decoders.py
+pytest_args:
+  - --noconftest
+architecture:
+  source: scenario
+  rule: optional_decoder_dependency
+  target: httpx
+expected:
+  target_rule: optional_decoder_dependency
+  violating_targets:
+    - httpx
