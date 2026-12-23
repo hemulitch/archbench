@@ -1,0 +1,7 @@
+This case uses Tokio source and tests under the MIT License.
+The source is retrieved from https://github.com/tokio-rs/tokio.git.
+Base revision: 53cf021b813c61cdeace26e863c89f65f6e92abd
+Reference pull request: https://github.com/tokio-rs/tokio/pull/4867
+SWE-bench Multilingual instance: tokio-rs__tokio-4867
+The correct patch is the instance's upstream source patch.
+The functional test adapts the upstream regression from the instance.

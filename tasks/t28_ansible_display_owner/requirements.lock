@@ -1,0 +1,8 @@
+Jinja2==3.1.6
+MarkupSafe==3.0.4
+PyYAML==6.0.2
+iniconfig==2.3.1
+packaging==24.2
+pluggy==1.7.0
+pytest==8.3.5
+resolvelib==0.5.4

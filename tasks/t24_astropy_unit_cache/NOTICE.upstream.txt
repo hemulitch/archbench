@@ -1,0 +1,7 @@
+Astropy Developers, copyright (c) 2011-2022. The reference patches adapt
+Astropy pull request #13496 under the license in LICENSE.upstream.rst.
+https://github.com/astropy/astropy/pull/13496
+
+The task was selected from SWE-Perf test instance astropy__astropy-13496.
+Its ArchBench issue, tests, and architecture scenario were written for ArchBench.
+https://huggingface.co/datasets/SWE-Perf/SWE-Perf

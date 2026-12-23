@@ -1,0 +1,6 @@
+This case uses the OpenStack Ironic source code under Apache License 2.0.
+The source is retrieved from https://github.com/openstack/ironic.git.
+Base revision: 71ebba5cf354e3c22991764899d0669dd4be04e6
+Reference change: b0607a26687c55548af111b128e49dd1e625ba9f
+Copyright notices in upstream files apply to the code copied in the patches.
+The violating patch modifies the reference Glance retry delay for evaluation.

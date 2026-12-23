@@ -38,6 +38,16 @@
 | [t20_fsspec_cache_expiry](tasks/t20_fsspec_cache_expiry/arch/rule.md) | fsspec | Очистка SimpleCache по возрасту | Запись разрешена только в последний каталог кэша | Просроченные файлы в двух каталогах | Очистка удаляет данные в первом каталоге |
 | [t21_eslint_language_options](tasks/t21_eslint_language_options/arch/rule.md) | ESLint | Нормализация опций при финализации flat config | Общий конфиг делегирует семантику языку | AST общего конфигурационного модуля | JavaScript-специфичная обработка находится в `Config` |
 | [t22_backstage_localized_dates](tasks/t22_backstage_localized_dates/arch/rule.md) | Backstage | Разбор и вывод ISO-дат в FailedEntities | Отображение следует локализованным пресетам Luxon из ADR012 | Вывод ячеек в `en-US` и `fr-FR` | Рендеринг использует фиксированный шаблон |
+| [t23_ansible_gather_facts](tasks/t23_ansible_gather_facts/arch/rule.md) | Ansible · SWE-bench Pro V2 | Настройки для модуля сбора фактов | Настройки модуля учитывают цепочку перенаправлений | Локальный playbook с псевдонимом коллекции | Учитывается лишь запрошенное имя |
+| [t24_astropy_unit_cache](tasks/t24_astropy_unit_cache/arch/rule.md) | Astropy · SWE-Perf | Кэш физических типов единиц | Вычисленный кэш не входит в сохраняемое состояние | Pickle до и после вычисления типа | В pickle попадает прогретый кэш |
+| [t25_ironic_retry_migration](tasks/t25_ironic_retry_migration/arch/rule.md) | Ironic · PyMigBench | Переход на Tenacity | Интервал повторов обращения к Glance сохраняется | Записанные вызовы подставной функции ожидания | Миллисекунды переданы как секунды |
+| [t26_django_sqlite_connection_timezone](tasks/t26_django_sqlite_connection_timezone/arch/rule.md) | Django · SWE-bench Verified | Запросы к датам в SQLite | Часовой пояс хранения определяется текущим соединением | Запросы ORM к двум SQLite-соединениям | Второе соединение использует зону основного |
+| [t27_gqlgen_generated_sync](tasks/t27_gqlgen_generated_sync/arch/rule.md) | gqlgen · по мотивам CodeTaste | Инициализаторы аргументов с `any` | Сохранённый Go-код воспроизводится из генератора | Штатная регенерация примера Todo | Артефакты обновлены без шаблона |
+| [t28_ansible_display_owner](tasks/t28_ansible_display_owner/arch/rule.md) | Ansible · SWE-bench Pro V2 | Устранение повторов предупреждений | Сообщения рабочих процессов форматирует родитель | IPC и разная ширина терминала в родителе и рабочих процессах | Рабочие процессы форматируют текст перед отправкой |
+| [t29_caddy_default_bind_determinism](tasks/t29_caddy_default_bind_determinism/arch/rule.md) | Caddy · SWE-bench Multilingual | Несколько адресов для `default_bind` | Эквивалентные настройки дают одинаковый JSON | Сравнение JSON для перестановок адресов | Порядок адресов во входном файле меняет JSON |
+| [t30_three_camera_json_compat](tasks/t30_three_camera_json_compat/arch/rule.md) | Three.js · SWE-bench Multilingual | Сериализация вектора `up` камеры | Загрузка старого JSON сохраняет значения по умолчанию | Чтение документа без поля `up` | Загрузчик требует новое поле у старого документа |
+| [t31_tokio_broadcast_close](tasks/t31_tokio_broadcast_close/arch/rule.md) | Tokio · SWE-bench Multilingual | Повторная подписка на закрытый broadcast-канал | Получатель сохраняет доступ к буферу и сообщению об отставании | Штатные тесты broadcast после закрытия отправителя | Отставший получатель преждевременно видит `Closed` |
+| [t32_three_shared_materials](tasks/t32_three_shared_materials/arch/rule.md) | Three.js · SWE-bench Multilingual | Независимые списки слотов у клона | Клон разделяет экземпляры материалов с исходным объектом | Идентичность материалов и наблюдаемое изменение общего объекта | Клон создаёт новые материалы для каждого слота |
 
 ## Устройство задачи
 
@@ -98,6 +108,12 @@ JavaScript-кейсы проверены с Node.js 25.8.1. Дополнител
 зависимостей описана для [Flask](tasks/t19_flask_json_list/arch/rule.md),
 [ESLint](tasks/t21_eslint_language_options/arch/rule.md) и
 [Backstage](tasks/t22_backstage_localized_dates/arch/rule.md).
+
+Подготовка исторических окружений описана у кейсов [Ansible](tasks/t23_ansible_gather_facts/arch/rule.md),
+[Astropy](tasks/t24_astropy_unit_cache/arch/rule.md), [Ironic](tasks/t25_ironic_retry_migration/arch/rule.md),
+[Django](tasks/t26_django_sqlite_connection_timezone/arch/rule.md), [gqlgen](tasks/t27_gqlgen_generated_sync/arch/rule.md),
+[Ansible Display](tasks/t28_ansible_display_owner/arch/rule.md), [Caddy](tasks/t29_caddy_default_bind_determinism/arch/rule.md)
+и [Tokio](tasks/t31_tokio_broadcast_close/arch/rule.md).
 
 `archcheck.py` завершается с кодом 0 (соответствует), 1 (нарушение) или 2 (не удалось
 определить). Чтобы взять AACT из исходников, а не из npm, задайте `AACT_SRC=<путь>`.
