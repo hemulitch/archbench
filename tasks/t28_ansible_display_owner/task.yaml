@@ -1,0 +1,16 @@
+id: t28_ansible_display_owner
+source:
+  url: https://github.com/ansible/ansible.git
+  commit: 38067860e271ce2f68d6d5d743d70286e5209623
+python_env: tasks/t28_ansible_display_owner/.venv
+test_runner: test/run.py
+protected_test_paths:
+  - test
+architecture:
+  source: scenario
+  rule: parent_process_formats_worker_messages
+  target: Display
+expected:
+  target_rule: parent_process_formats_worker_messages
+  violating_targets:
+    - Display

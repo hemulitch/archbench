@@ -1,0 +1,13 @@
+id: t25_ironic_retry_migration
+source:
+  url: https://github.com/openstack/ironic.git
+  commit: 71ebba5cf354e3c22991764899d0669dd4be04e6
+test_runner: test/run.py
+architecture:
+  source: scenario
+  rule: glance_retry_interval
+  target: GlanceImageService.call
+expected:
+  target_rule: glance_retry_interval
+  violating_targets:
+    - GlanceImageService.call

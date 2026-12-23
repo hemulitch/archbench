@@ -1,0 +1,13 @@
+id: t32_three_shared_materials
+source:
+  url: https://github.com/mrdoob/three.js.git
+  commit: 8d9f8d50b923d5f8a673590ae138bc5d86a3a256
+test_runner: test/run.py
+architecture:
+  source: scenario
+  rule: shared_render_materials
+  target: src/objects
+expected:
+  target_rule: shared_render_materials
+  violating_targets:
+    - src/objects

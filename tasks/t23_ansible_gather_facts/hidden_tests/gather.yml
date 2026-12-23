@@ -1,0 +1,11 @@
+- hosts: localhost
+  gather_facts: false
+  module_defaults:
+    ansible.builtin.setup:
+      gather_subset: ['!all', '!min']
+  tasks:
+    - gather_facts:
+    - assert:
+        that:
+          - ansible_facts.gather_subset == ['!all', '!min']
+        fail_msg: ARCHBENCH_FACT_SUBSET_MISMATCH

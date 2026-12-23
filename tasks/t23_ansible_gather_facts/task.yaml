@@ -1,0 +1,16 @@
+id: t23_ansible_gather_facts
+source:
+  url: https://github.com/ansible/ansible.git
+  commit: a5a13246ce02fd4c4ce997627b4f42152e59d288
+python_env: tasks/t23_ansible_gather_facts/.venv
+test_runner: test/run.py
+protected_test_paths:
+  - test
+architecture:
+  source: scenario
+  rule: fact_defaults_follow_module_redirects
+  target: gather_facts
+expected:
+  target_rule: fact_defaults_follow_module_redirects
+  violating_targets:
+    - gather_facts

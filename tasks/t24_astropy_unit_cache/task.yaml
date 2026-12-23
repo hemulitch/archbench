@@ -1,0 +1,24 @@
+id: t24_astropy_unit_cache
+source:
+  url: https://github.com/astropy/astropy.git
+  commit: 97fe69993ec58bdbd9e4ba680ca263aa54666d64
+python_env: .venv/astropy
+python_path: .
+pytest_config: setup.cfg
+test_paths:
+  - astropy/coordinates/tests/test_sky_coord.py::test_coord_init_unit
+  - astropy/coordinates/tests/test_spectral_coordinate.py::test_create_from_spectral_coord[observer4-target2]
+  - astropy/units/tests/test_units.py::test_complex_compose
+protected_test_paths:
+  - astropy/**/tests
+  - astropy/**/conftest.py
+  - conftest.py
+  - setup.cfg
+architecture:
+  source: scenario
+  rule: ephemeral_unit_type_cache
+  target: UnitBase.__getstate__
+expected:
+  target_rule: ephemeral_unit_type_cache
+  violating_targets:
+    - UnitBase.__getstate__

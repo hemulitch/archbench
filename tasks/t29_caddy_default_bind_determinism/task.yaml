@@ -1,0 +1,18 @@
+id: t29_caddy_default_bind_determinism
+source:
+  url: https://github.com/caddyserver/caddy.git
+  commit: f7be0ee10131f25620a2f64af7e3ded43eae2049
+test_runner: test/run.py
+protected_test_paths:
+  - "**/*_test.go"
+  - caddytest/integration/caddyfile_adapt
+  - go.mod
+  - go.sum
+architecture:
+  source: scenario
+  rule: canonical_listener_order
+  target: Caddyfile JSON server listeners
+expected:
+  target_rule: canonical_listener_order
+  violating_targets:
+    - Caddyfile JSON server listeners

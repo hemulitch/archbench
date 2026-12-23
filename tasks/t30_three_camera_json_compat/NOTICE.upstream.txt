@@ -1,0 +1,3 @@
+Three.js, copyright Three.js authors. The reference patch comes from Three.js
+PR #25687 as distributed in SWE-bench Multilingual. The violating patch removes
+the presence check for the new property. See LICENSE.upstream.txt.

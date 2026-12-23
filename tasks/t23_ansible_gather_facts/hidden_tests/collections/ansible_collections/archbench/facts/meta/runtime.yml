@@ -1,0 +1,4 @@
+plugin_routing:
+  modules:
+    host_setup:
+      redirect: ansible.builtin.setup

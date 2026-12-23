@@ -1,0 +1,6 @@
+This case uses gqlgen source code under the MIT License.
+The source is retrieved from https://github.com/99designs/gqlgen.git.
+Base revision: fbe0246f8c04793501996a76591ee3a43c5a9b43
+Reference change: c17abcc2c1f2e28761defb04b0f83ad794f2da7d
+The benchmark patches scope the upstream syntax modernization to argument
+map initializers. The modified generated files come from gqlgen itself.

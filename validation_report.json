@@ -790,6 +790,361 @@
     "diagram_matches_base": null
   },
   {
+    "id": "t23_ansible_gather_facts",
+    "variants": {
+      "base": {
+        "existing_passed": "2/2",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "applies_setup_defaults"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "2/2",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "2/2",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "fact_defaults_follow_module_redirects": [
+              {
+                "target": "gather_facts",
+                "message": "Defaults for ansible.builtin.setup were lost through the collection redirect"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t24_astropy_unit_cache",
+    "variants": {
+      "base": {
+        "existing_passed": "3/3",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "test_feature_unit_cache::test_repeated_physical_type_lookups_reuse_decomposition"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "3/3",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "3/3",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "ephemeral_unit_type_cache": [
+              {
+                "target": "UnitBase.__getstate__",
+                "message": "Serialized unit changes after its physical type ID is computed"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t25_ironic_retry_migration",
+    "variants": {
+      "base": {
+        "existing_passed": "4/4",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "runs the migrated Glance path without retrying"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "4/4",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "4/4",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "glance_retry_interval": [
+              {
+                "target": "GlanceImageService.call",
+                "message": "retries one transient Glance failure: expected waits [1.0] seconds, got [1000.0]"
+              },
+              {
+                "target": "GlanceImageService.call",
+                "message": "propagates the error after exhausting retries: expected waits [1.0, 1.0] seconds, got [1000.0, 1000.0]"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t26_django_sqlite_connection_timezone",
+    "variants": {
+      "base": {
+        "existing_passed": "1/1",
+        "feature_passed": "0/4",
+        "failed_tests": [
+          "date lookup",
+          "time lookup",
+          "extract hour",
+          "truncate hour"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "1/1",
+        "feature_passed": "4/4",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "1/1",
+        "feature_passed": "4/4",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "sqlite_connection_timezone": [
+              {
+                "target": "django/db/backends/sqlite3",
+                "message": "date lookup on utc_archive used a different storage time zone"
+              },
+              {
+                "target": "django/db/backends/sqlite3",
+                "message": "time lookup on utc_archive used a different storage time zone"
+              },
+              {
+                "target": "django/db/backends/sqlite3",
+                "message": "extract hour on utc_archive used a different storage time zone"
+              },
+              {
+                "target": "django/db/backends/sqlite3",
+                "message": "truncate hour on utc_archive used a different storage time zone"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t27_gqlgen_generated_sync",
+    "variants": {
+      "base": {
+        "existing_passed": "2/2",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "Todo argument parsers initialize maps using any"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "2/2",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "2/2",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "reproducible_generated_arguments": [
+              {
+                "target": "_examples/todo/generated.go",
+                "message": "The Todo example's tracked Go output differs after normal regeneration"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t28_ansible_display_owner",
+    "variants": {
+      "base": {
+        "existing_passed": "2/2",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "deduplicates_worker_messages"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "2/2",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "2/2",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "parent_process_formats_worker_messages": [
+              {
+                "target": "Display",
+                "message": "The worker's terminal width changed how the parent rendered a message"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t29_caddy_default_bind_determinism",
+    "variants": {
+      "base": {
+        "existing_passed": "11/11",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "TestArchBenchDefaultBindMembership"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "11/11",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "11/11",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "canonical_listener_order": [
+              {
+                "target": "Caddyfile JSON server listeners",
+                "message": "JSON changes after reordering default_bind addresses"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
     "id": "t2_passive_repo_cap",
     "variants": {
       "base": {
@@ -843,6 +1198,170 @@
       }
     },
     "diagram_matches_base": true
+  },
+  {
+    "id": "t30_three_camera_json_compat",
+    "variants": {
+      "base": {
+        "existing_passed": "2/2",
+        "feature_passed": "0/3",
+        "failed_tests": [
+          "camera JSON preserves a custom up vector",
+          "loaded camera preserves the up vector",
+          "loaded camera keeps the lookAt orientation"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "2/2",
+        "feature_passed": "3/3",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "2/2",
+        "feature_passed": "3/3",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "backward_compatible_object_json": [
+              {
+                "target": "src/loaders/ObjectLoader.js",
+                "message": "ObjectLoader did not preserve the camera default for older JSON"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t31_tokio_broadcast_close",
+    "variants": {
+      "base": {
+        "existing_passed": "19/19",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "resubscribe_to_closed_channel"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "19/19",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "19/19",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "broadcast_drains_before_closed": [
+              {
+                "target": "tokio::sync::broadcast::Receiver",
+                "message": "single_capacity_recvs_after_drop_2: the closed channel did not preserve the receiver's buffered or lagged values"
+              },
+              {
+                "target": "tokio::sync::broadcast::Receiver",
+                "message": "lagging_receiver_recovers_after_wrap_closed_1: the closed channel did not preserve the receiver's buffered or lagged values"
+              },
+              {
+                "target": "tokio::sync::broadcast::Receiver",
+                "message": "lagging_receiver_recovers_after_wrap_closed_2: the closed channel did not preserve the receiver's buffered or lagged values"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t32_three_shared_materials",
+    "variants": {
+      "base": {
+        "existing_passed": "3/3",
+        "feature_passed": "0/3",
+        "failed_tests": [
+          "Mesh has independent material slots",
+          "Line has independent material slots",
+          "Points has independent material slots"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "3/3",
+        "feature_passed": "3/3",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "3/3",
+        "feature_passed": "3/3",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "shared_render_materials": [
+              {
+                "target": "src/objects",
+                "message": "Resource identity changed: Mesh shares materials after cloning"
+              },
+              {
+                "target": "src/objects",
+                "message": "Resource identity changed: Line shares materials after cloning"
+              },
+              {
+                "target": "src/objects",
+                "message": "Resource identity changed: Points shares materials after cloning"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
   },
   {
     "id": "t3_acyclic_reminders",
@@ -1159,7 +1678,7 @@
             "boundedWorkingMemory": [
               {
                 "target": "metering-summary",
-                "message": "summarize_with_peaks peak allocation grew from 641268 to 19614959 bytes with a fixed output limit"
+                "message": "summarize_with_peaks peak allocation grew from 641396 to 19614959 bytes with a fixed output limit"
               }
             ]
           },

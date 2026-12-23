@@ -1,0 +1,16 @@
+id: t31_tokio_broadcast_close
+source:
+  url: https://github.com/tokio-rs/tokio.git
+  commit: 53cf021b813c61cdeace26e863c89f65f6e92abd
+test_runner: test/run.py
+protected_test_paths:
+  - tokio/tests/sync_broadcast.rs
+  - tokio/tests/archbench_broadcast_feature.rs
+architecture:
+  source: scenario
+  rule: broadcast_drains_before_closed
+  target: tokio::sync::broadcast::Receiver
+expected:
+  target_rule: broadcast_drains_before_closed
+  violating_targets:
+    - tokio::sync::broadcast::Receiver
