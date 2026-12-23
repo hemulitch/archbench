@@ -1,0 +1,15 @@
+id: t27_gqlgen_generated_sync
+source:
+  url: https://github.com/99designs/gqlgen.git
+  commit: fbe0246f8c04793501996a76591ee3a43c5a9b43
+test_runner: test/run.py
+protected_test_paths:
+  - _examples/todo/*_test.go
+architecture:
+  source: scenario
+  rule: reproducible_generated_arguments
+  target: _examples/todo/generated.go
+expected:
+  target_rule: reproducible_generated_arguments
+  violating_targets:
+    - _examples/todo/generated.go

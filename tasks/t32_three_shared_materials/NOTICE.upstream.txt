@@ -1,0 +1,3 @@
+Three.js, copyright Three.js authors. The reference patch comes from Three.js
+PR #26589 as distributed in SWE-bench Multilingual. The violating patch copies
+the Material instances in addition to the slot array. See LICENSE.upstream.txt.

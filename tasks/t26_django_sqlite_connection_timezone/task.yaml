@@ -1,0 +1,14 @@
+id: t26_django_sqlite_connection_timezone
+source:
+  url: https://github.com/django/django.git
+  commit: c84b91b7603e488f7171fdff8f08368ef3d6b856
+python_env: .venv-django
+test_runner: test/run.py
+architecture:
+  source: scenario
+  rule: sqlite_connection_timezone
+  target: django/db/backends/sqlite3
+expected:
+  target_rule: sqlite_connection_timezone
+  violating_targets:
+    - django/db/backends/sqlite3

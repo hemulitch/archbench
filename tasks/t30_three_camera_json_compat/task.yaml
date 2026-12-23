@@ -1,0 +1,13 @@
+id: t30_three_camera_json_compat
+source:
+  url: https://github.com/mrdoob/three.js.git
+  commit: 114134e195a451fdbaa8d2e9492d869d5c853814
+test_runner: test/run.py
+architecture:
+  source: scenario
+  rule: backward_compatible_object_json
+  target: src/loaders/ObjectLoader.js
+expected:
+  target_rule: backward_compatible_object_json
+  violating_targets:
+    - src/loaders/ObjectLoader.js

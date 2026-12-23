@@ -1,0 +1,10 @@
+Ansible Project
+https://github.com/ansible/ansible
+
+Base revision: 38067860e271ce2f68d6d5d743d70286e5209623
+Upstream fix: a7d2a4e03209cff1e97e59fd54bb2b05fdbdbec6
+
+The solutions contain excerpts from lib/ansible/utils/display.py,
+lib/ansible/executor/task_queue_manager.py, and
+lib/ansible/plugins/strategy/__init__.py, under GNU GPL v3.0 or later terms.
+See LICENSE.upstream. Existing tests run from the pinned source.

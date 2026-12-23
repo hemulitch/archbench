@@ -1,0 +1,5 @@
+Django Software Foundation and contributors. The source revision and SQLite
+patch for this case derive from Django and Django PR #11138. The reference
+patch adapts the SQLite changes to attach the storage time zone using Django's
+make_aware. The violating patch demonstrates using the default connection zone
+in an operation performed on another alias. See LICENSE.upstream.txt.

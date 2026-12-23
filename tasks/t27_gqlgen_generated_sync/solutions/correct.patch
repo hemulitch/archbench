@@ -1,0 +1,3024 @@
+diff --git a/_examples/chat/generated.go b/_examples/chat/generated.go
+--- a/_examples/chat/generated.go
++++ b/_examples/chat/generated.go
+@@ -342,7 +342,7 @@
+ 
+ func (ec *executionContext) dir_user_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_user_argsUsername(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -374,7 +374,7 @@
+ 
+ func (ec *executionContext) field_Mutation_post_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Mutation_post_argsText(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -460,7 +460,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -492,7 +492,7 @@
+ 
+ func (ec *executionContext) field_Query_room_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_room_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -524,7 +524,7 @@
+ 
+ func (ec *executionContext) field_Subscription_messageAdded_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Subscription_messageAdded_argsRoomName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -556,7 +556,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -588,7 +588,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/_examples/config/generated.go b/_examples/config/generated.go
+--- a/_examples/config/generated.go
++++ b/_examples/config/generated.go
+@@ -334,7 +334,7 @@
+ 
+ func (ec *executionContext) field_Mutation_createTodo_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Mutation_createTodo_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -366,7 +366,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -398,7 +398,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -430,7 +430,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/_examples/dataloader/generated.go b/_examples/dataloader/generated.go
+--- a/_examples/dataloader/generated.go
++++ b/_examples/dataloader/generated.go
+@@ -336,7 +336,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -368,7 +368,7 @@
+ 
+ func (ec *executionContext) field_Query_torture1d_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_torture1d_argsCustomerIds(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -400,7 +400,7 @@
+ 
+ func (ec *executionContext) field_Query_torture2d_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_torture2d_argsCustomerIds(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -432,7 +432,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -464,7 +464,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/_examples/embedding/subdir/gendir/generated.go b/_examples/embedding/subdir/gendir/generated.go
+--- a/_examples/embedding/subdir/gendir/generated.go
++++ b/_examples/embedding/subdir/gendir/generated.go
+@@ -245,7 +245,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -277,7 +277,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -309,7 +309,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/_examples/embedding/subdir/prelude.generated.go b/_examples/embedding/subdir/prelude.generated.go
+--- a/_examples/embedding/subdir/prelude.generated.go
++++ b/_examples/embedding/subdir/prelude.generated.go
+@@ -23,7 +23,7 @@
+ 
+ func (ec *executionContext) dir_defer_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_defer_argsIf(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -82,7 +82,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -114,7 +114,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/_examples/embedding/subdir/root.generated.go b/_examples/embedding/subdir/root.generated.go
+--- a/_examples/embedding/subdir/root.generated.go
++++ b/_examples/embedding/subdir/root.generated.go
+@@ -29,7 +29,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/_examples/enum/api/exec.go b/_examples/enum/api/exec.go
+--- a/_examples/enum/api/exec.go
++++ b/_examples/enum/api/exec.go
+@@ -455,7 +455,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -487,7 +487,7 @@
+ 
+ func (ec *executionContext) field_Query_boolTypedN_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_boolTypedN_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -519,7 +519,7 @@
+ 
+ func (ec *executionContext) field_Query_boolTyped_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_boolTyped_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -551,7 +551,7 @@
+ 
+ func (ec *executionContext) field_Query_boolUntypedN_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_boolUntypedN_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -583,7 +583,7 @@
+ 
+ func (ec *executionContext) field_Query_boolUntyped_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_boolUntyped_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -615,7 +615,7 @@
+ 
+ func (ec *executionContext) field_Query_inPackage_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_inPackage_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -647,7 +647,7 @@
+ 
+ func (ec *executionContext) field_Query_intTypedN_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_intTypedN_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -679,7 +679,7 @@
+ 
+ func (ec *executionContext) field_Query_intTyped_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_intTyped_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -711,7 +711,7 @@
+ 
+ func (ec *executionContext) field_Query_intUntypedN_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_intUntypedN_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -743,7 +743,7 @@
+ 
+ func (ec *executionContext) field_Query_intUntyped_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_intUntyped_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -775,7 +775,7 @@
+ 
+ func (ec *executionContext) field_Query_stringTypedN_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_stringTypedN_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -807,7 +807,7 @@
+ 
+ func (ec *executionContext) field_Query_stringTyped_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_stringTyped_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -839,7 +839,7 @@
+ 
+ func (ec *executionContext) field_Query_stringUntypedN_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_stringUntypedN_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -871,7 +871,7 @@
+ 
+ func (ec *executionContext) field_Query_stringUntyped_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_stringUntyped_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -903,7 +903,7 @@
+ 
+ func (ec *executionContext) field_Query_varTyped_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_varTyped_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -935,7 +935,7 @@
+ 
+ func (ec *executionContext) field_Query_varUntyped_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_varUntyped_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -967,7 +967,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -999,7 +999,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/_examples/federation/accounts/graph/generated.go b/_examples/federation/accounts/graph/generated.go
+--- a/_examples/federation/accounts/graph/generated.go
++++ b/_examples/federation/accounts/graph/generated.go
+@@ -386,7 +386,7 @@
+ 
+ func (ec *executionContext) field_Entity_findEmailHostByID_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findEmailHostByID_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -418,7 +418,7 @@
+ 
+ func (ec *executionContext) field_Entity_findUserByID_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findUserByID_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -450,7 +450,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -482,7 +482,7 @@
+ 
+ func (ec *executionContext) field_Query__entities_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query__entities_argsRepresentations(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -514,7 +514,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -546,7 +546,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/_examples/federation/products/graph/generated.go b/_examples/federation/products/graph/generated.go
+--- a/_examples/federation/products/graph/generated.go
++++ b/_examples/federation/products/graph/generated.go
+@@ -257,7 +257,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManufacturerByID_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManufacturerByID_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -289,7 +289,7 @@
+ 
+ func (ec *executionContext) field_Entity_findProductByManufacturerIDAndID_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findProductByManufacturerIDAndID_argsManufacturerID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -348,7 +348,7 @@
+ 
+ func (ec *executionContext) field_Entity_findProductByUpc_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findProductByUpc_argsUpc(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -380,7 +380,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -412,7 +412,7 @@
+ 
+ func (ec *executionContext) field_Query__entities_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query__entities_argsRepresentations(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -444,7 +444,7 @@
+ 
+ func (ec *executionContext) field_Query_topProducts_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_topProducts_argsFirst(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -476,7 +476,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -508,7 +508,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/_examples/federation/reviews/graph/generated.go b/_examples/federation/reviews/graph/generated.go
+--- a/_examples/federation/reviews/graph/generated.go
++++ b/_examples/federation/reviews/graph/generated.go
+@@ -292,7 +292,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyProductByManufacturerIDAndIDs_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyProductByManufacturerIDAndIDs_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -315,7 +315,7 @@
+ 
+ func (ec *executionContext) field_Entity_findUserByID_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findUserByID_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -338,7 +338,7 @@
+ 
+ func (ec *executionContext) field_Product_manufacturerID_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Product_manufacturerID_argsFederationRequires(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -382,7 +382,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -405,7 +405,7 @@
+ 
+ func (ec *executionContext) field_Query__entities_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query__entities_argsRepresentations(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -428,7 +428,7 @@
+ 
+ func (ec *executionContext) field_User_reviews_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_User_reviews_argsFederationRequires(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -472,7 +472,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -495,7 +495,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/_examples/fileupload/generated.go b/_examples/fileupload/generated.go
+--- a/_examples/fileupload/generated.go
++++ b/_examples/fileupload/generated.go
+@@ -305,7 +305,7 @@
+ 
+ func (ec *executionContext) field_Mutation_multipleUploadWithPayload_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Mutation_multipleUploadWithPayload_argsReq(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -337,7 +337,7 @@
+ 
+ func (ec *executionContext) field_Mutation_multipleUpload_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Mutation_multipleUpload_argsFiles(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -369,7 +369,7 @@
+ 
+ func (ec *executionContext) field_Mutation_singleUploadWithPayload_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Mutation_singleUploadWithPayload_argsReq(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -401,7 +401,7 @@
+ 
+ func (ec *executionContext) field_Mutation_singleUpload_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Mutation_singleUpload_argsFile(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -433,7 +433,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -465,7 +465,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -497,7 +497,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/_examples/scalars/generated.go b/_examples/scalars/generated.go
+--- a/_examples/scalars/generated.go
++++ b/_examples/scalars/generated.go
+@@ -343,7 +343,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -375,7 +375,7 @@
+ 
+ func (ec *executionContext) field_Query_search_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_search_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -407,7 +407,7 @@
+ 
+ func (ec *executionContext) field_Query_userByTier_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_userByTier_argsTier(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -466,7 +466,7 @@
+ 
+ func (ec *executionContext) field_Query_user_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_user_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -498,7 +498,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -530,7 +530,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/_examples/selection/generated.go b/_examples/selection/generated.go
+--- a/_examples/selection/generated.go
++++ b/_examples/selection/generated.go
+@@ -261,7 +261,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -293,7 +293,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -325,7 +325,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/_examples/starwars/generated/exec.go b/_examples/starwars/generated/exec.go
+--- a/_examples/starwars/generated/exec.go
++++ b/_examples/starwars/generated/exec.go
+@@ -759,7 +759,7 @@
+ 
+ func (ec *executionContext) field_Droid_friendsConnection_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Droid_friendsConnection_argsFirst(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -818,7 +818,7 @@
+ 
+ func (ec *executionContext) field_Human_friendsConnection_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Human_friendsConnection_argsFirst(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -877,7 +877,7 @@
+ 
+ func (ec *executionContext) field_Human_height_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Human_height_argsUnit(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -909,7 +909,7 @@
+ 
+ func (ec *executionContext) field_Mutation_createReview_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Mutation_createReview_argsEpisode(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -968,7 +968,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1000,7 +1000,7 @@
+ 
+ func (ec *executionContext) field_Query_character_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_character_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1032,7 +1032,7 @@
+ 
+ func (ec *executionContext) field_Query_droid_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_droid_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1064,7 +1064,7 @@
+ 
+ func (ec *executionContext) field_Query_hero_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_hero_argsEpisode(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1096,7 +1096,7 @@
+ 
+ func (ec *executionContext) field_Query_human_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_human_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1128,7 +1128,7 @@
+ 
+ func (ec *executionContext) field_Query_reviews_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_reviews_argsEpisode(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1187,7 +1187,7 @@
+ 
+ func (ec *executionContext) field_Query_search_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_search_argsText(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1219,7 +1219,7 @@
+ 
+ func (ec *executionContext) field_Query_starship_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_starship_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1251,7 +1251,7 @@
+ 
+ func (ec *executionContext) field_Starship_length_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Starship_length_argsUnit(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1283,7 +1283,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1315,7 +1315,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/_examples/todo/generated.go b/_examples/todo/generated.go
+--- a/_examples/todo/generated.go
++++ b/_examples/todo/generated.go
+@@ -297,7 +297,7 @@
+ 
+ func (ec *executionContext) dir_hasRole_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_hasRole_argsRole(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -329,7 +329,7 @@
+ 
+ func (ec *executionContext) dir_user_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_user_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -361,7 +361,7 @@
+ 
+ func (ec *executionContext) field_MyMutation_createTodo_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_MyMutation_createTodo_argsTodo(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -393,7 +393,7 @@
+ 
+ func (ec *executionContext) field_MyMutation_updateTodo_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_MyMutation_updateTodo_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -452,7 +452,7 @@
+ 
+ func (ec *executionContext) field_MyQuery___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_MyQuery___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -484,7 +484,7 @@
+ 
+ func (ec *executionContext) field_MyQuery_todo_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_MyQuery_todo_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -516,7 +516,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -548,7 +548,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/_examples/type-system-extension/generated.go b/_examples/type-system-extension/generated.go
+--- a/_examples/type-system-extension/generated.go
++++ b/_examples/type-system-extension/generated.go
+@@ -291,7 +291,7 @@
+ 
+ func (ec *executionContext) field_MyMutation_createTodo_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_MyMutation_createTodo_argsTodo(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -323,7 +323,7 @@
+ 
+ func (ec *executionContext) field_MyQuery___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_MyQuery___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -355,7 +355,7 @@
+ 
+ func (ec *executionContext) field_MyQuery_todo_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_MyQuery_todo_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -387,7 +387,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -419,7 +419,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/codegen/args.gotpl b/codegen/args.gotpl
+--- a/codegen/args.gotpl
++++ b/codegen/args.gotpl
+@@ -7,7 +7,7 @@
+ func (ec *executionContext) {{ $name }}(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ {{- end }}
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 
+ 	{{- range $i, $arg := . }}
+ 		{{ if $useFunctionSyntaxForExecutionContext -}}
+diff --git a/codegen/testserver/compliant-int/generated-compliant-strict/schema.go b/codegen/testserver/compliant-int/generated-compliant-strict/schema.go
+--- a/codegen/testserver/compliant-int/generated-compliant-strict/schema.go
++++ b/codegen/testserver/compliant-int/generated-compliant-strict/schema.go
+@@ -274,7 +274,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -306,7 +306,7 @@
+ 
+ func (ec *executionContext) field_Query_echoInt64InputToInt64Object_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_echoInt64InputToInt64Object_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -338,7 +338,7 @@
+ 
+ func (ec *executionContext) field_Query_echoInt64ToInt64_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_echoInt64ToInt64_argsN(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -370,7 +370,7 @@
+ 
+ func (ec *executionContext) field_Query_echoIntInputToIntObject_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_echoIntInputToIntObject_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -402,7 +402,7 @@
+ 
+ func (ec *executionContext) field_Query_echoIntToInt_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_echoIntToInt_argsN(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -434,7 +434,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -466,7 +466,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/codegen/testserver/compliant-int/generated-default/schema.go b/codegen/testserver/compliant-int/generated-default/schema.go
+--- a/codegen/testserver/compliant-int/generated-default/schema.go
++++ b/codegen/testserver/compliant-int/generated-default/schema.go
+@@ -274,7 +274,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -306,7 +306,7 @@
+ 
+ func (ec *executionContext) field_Query_echoInt64InputToInt64Object_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_echoInt64InputToInt64Object_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -338,7 +338,7 @@
+ 
+ func (ec *executionContext) field_Query_echoInt64ToInt64_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_echoInt64ToInt64_argsN(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -370,7 +370,7 @@
+ 
+ func (ec *executionContext) field_Query_echoIntInputToIntObject_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_echoIntInputToIntObject_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -402,7 +402,7 @@
+ 
+ func (ec *executionContext) field_Query_echoIntToInt_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_echoIntToInt_argsN(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -434,7 +434,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -466,7 +466,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/codegen/testserver/followschema/defaults.generated.go b/codegen/testserver/followschema/defaults.generated.go
+--- a/codegen/testserver/followschema/defaults.generated.go
++++ b/codegen/testserver/followschema/defaults.generated.go
+@@ -28,7 +28,7 @@
+ 
+ func (ec *executionContext) field_Mutation_defaultInput_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Mutation_defaultInput_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -60,7 +60,7 @@
+ 
+ func (ec *executionContext) field_Mutation_overrideValueViaInput_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Mutation_overrideValueViaInput_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -92,7 +92,7 @@
+ 
+ func (ec *executionContext) field_Mutation_updatePtrToPtr_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Mutation_updatePtrToPtr_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -124,7 +124,7 @@
+ 
+ func (ec *executionContext) field_Mutation_updateSomething_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Mutation_updateSomething_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/codegen/testserver/followschema/directive.generated.go b/codegen/testserver/followschema/directive.generated.go
+--- a/codegen/testserver/followschema/directive.generated.go
++++ b/codegen/testserver/followschema/directive.generated.go
+@@ -21,7 +21,7 @@
+ 
+ func (ec *executionContext) dir_length_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_length_argsMin(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -107,7 +107,7 @@
+ 
+ func (ec *executionContext) dir_logged_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_logged_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -139,7 +139,7 @@
+ 
+ func (ec *executionContext) dir_order1_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_order1_argsLocation(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -171,7 +171,7 @@
+ 
+ func (ec *executionContext) dir_order2_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_order2_argsLocation(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -203,7 +203,7 @@
+ 
+ func (ec *executionContext) dir_populate_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_populate_argsValue(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -235,7 +235,7 @@
+ 
+ func (ec *executionContext) dir_range_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_range_argsMin(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/codegen/testserver/followschema/panics.generated.go b/codegen/testserver/followschema/panics.generated.go
+--- a/codegen/testserver/followschema/panics.generated.go
++++ b/codegen/testserver/followschema/panics.generated.go
+@@ -26,7 +26,7 @@
+ 
+ func (ec *executionContext) field_Panics_argUnmarshal_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Panics_argUnmarshal_argsU(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -58,7 +58,7 @@
+ 
+ func (ec *executionContext) field_Panics_fieldFuncMarshal_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Panics_fieldFuncMarshal_argsU(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/codegen/testserver/followschema/prelude.generated.go b/codegen/testserver/followschema/prelude.generated.go
+--- a/codegen/testserver/followschema/prelude.generated.go
++++ b/codegen/testserver/followschema/prelude.generated.go
+@@ -23,7 +23,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -55,7 +55,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/codegen/testserver/followschema/schema.generated.go b/codegen/testserver/followschema/schema.generated.go
+--- a/codegen/testserver/followschema/schema.generated.go
++++ b/codegen/testserver/followschema/schema.generated.go
+@@ -127,7 +127,7 @@
+ 
+ func (ec *executionContext) dir_defer_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_defer_argsIf(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -186,7 +186,7 @@
+ 
+ func (ec *executionContext) field_Pet_friends_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Pet_friends_argsLimit(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -218,7 +218,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -250,7 +250,7 @@
+ 
+ func (ec *executionContext) field_Query_defaultParameters_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_defaultParameters_argsFalsyBoolean(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -309,7 +309,7 @@
+ 
+ func (ec *executionContext) field_Query_defaultScalar_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_defaultScalar_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -341,7 +341,7 @@
+ 
+ func (ec *executionContext) field_Query_directiveArg_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_directiveArg_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -410,7 +410,7 @@
+ 
+ func (ec *executionContext) field_Query_directiveFieldDef_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_directiveFieldDef_argsRet(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -442,7 +442,7 @@
+ 
+ func (ec *executionContext) field_Query_directiveInputNullable_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_directiveInputNullable_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -474,7 +474,7 @@
+ 
+ func (ec *executionContext) field_Query_directiveInputType_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_directiveInputType_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -528,7 +528,7 @@
+ 
+ func (ec *executionContext) field_Query_directiveInput_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_directiveInput_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -560,7 +560,7 @@
+ 
+ func (ec *executionContext) field_Query_directiveNullableArg_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_directiveNullableArg_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -731,7 +731,7 @@
+ 
+ func (ec *executionContext) field_Query_directiveSingleNullableArg_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_directiveSingleNullableArg_argsArg1(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -800,7 +800,7 @@
+ 
+ func (ec *executionContext) field_Query_enumInInput_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_enumInInput_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -832,7 +832,7 @@
+ 
+ func (ec *executionContext) field_Query_fallback_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_fallback_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -864,7 +864,7 @@
+ 
+ func (ec *executionContext) field_Query_inputNullableSlice_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_inputNullableSlice_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -896,7 +896,7 @@
+ 
+ func (ec *executionContext) field_Query_inputOmittable_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_inputOmittable_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -928,7 +928,7 @@
+ 
+ func (ec *executionContext) field_Query_inputSlice_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_inputSlice_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -960,7 +960,7 @@
+ 
+ func (ec *executionContext) field_Query_mapInput_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_mapInput_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -992,7 +992,7 @@
+ 
+ func (ec *executionContext) field_Query_mapNestedStringInterface_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_mapNestedStringInterface_argsIn(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1024,7 +1024,7 @@
+ 
+ func (ec *executionContext) field_Query_mapStringInterface_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_mapStringInterface_argsIn(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1056,7 +1056,7 @@
+ 
+ func (ec *executionContext) field_Query_nestedInputs_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_nestedInputs_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1088,7 +1088,7 @@
+ 
+ func (ec *executionContext) field_Query_nullableArg_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_nullableArg_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1120,7 +1120,7 @@
+ 
+ func (ec *executionContext) field_Query_recursive_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_recursive_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1152,7 +1152,7 @@
+ 
+ func (ec *executionContext) field_Query_user_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_user_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1184,7 +1184,7 @@
+ 
+ func (ec *executionContext) field_Subscription_directiveArg_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Subscription_directiveArg_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1253,7 +1253,7 @@
+ 
+ func (ec *executionContext) field_Subscription_directiveNullableArg_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Subscription_directiveNullableArg_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1424,7 +1424,7 @@
+ 
+ func (ec *executionContext) field_User_pets_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_User_pets_argsLimit(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/codegen/testserver/followschema/validtypes.generated.go b/codegen/testserver/followschema/validtypes.generated.go
+--- a/codegen/testserver/followschema/validtypes.generated.go
++++ b/codegen/testserver/followschema/validtypes.generated.go
+@@ -21,7 +21,7 @@
+ 
+ func (ec *executionContext) field_ValidType_validArgs_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_ValidType_validArgs_argsBreak(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -728,7 +728,7 @@
+ 
+ func (ec *executionContext) field_ValidType_validInputKeywords_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_ValidType_validInputKeywords_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/codegen/testserver/followschema/variadic.generated.go b/codegen/testserver/followschema/variadic.generated.go
+--- a/codegen/testserver/followschema/variadic.generated.go
++++ b/codegen/testserver/followschema/variadic.generated.go
+@@ -20,7 +20,7 @@
+ 
+ func (ec *executionContext) field_VariadicModel_value_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_VariadicModel_value_argsRank(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/codegen/testserver/followschema/wrapped_type.generated.go b/codegen/testserver/followschema/wrapped_type.generated.go
+--- a/codegen/testserver/followschema/wrapped_type.generated.go
++++ b/codegen/testserver/followschema/wrapped_type.generated.go
+@@ -28,7 +28,7 @@
+ 
+ func (ec *executionContext) field_WrappedMap_get_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_WrappedMap_get_argsKey(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -60,7 +60,7 @@
+ 
+ func (ec *executionContext) field_WrappedSlice_get_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_WrappedSlice_get_argsIdx(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/codegen/testserver/nullabledirectives/generated/directive.generated.go b/codegen/testserver/nullabledirectives/generated/directive.generated.go
+--- a/codegen/testserver/nullabledirectives/generated/directive.generated.go
++++ b/codegen/testserver/nullabledirectives/generated/directive.generated.go
+@@ -26,7 +26,7 @@
+ 
+ func (ec *executionContext) dir_populate_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_populate_argsValue(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -58,7 +58,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -81,7 +81,7 @@
+ 
+ func (ec *executionContext) field_Query_directiveSingleNullableArg_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_directiveSingleNullableArg_argsArg1(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/codegen/testserver/nullabledirectives/generated/prelude.generated.go b/codegen/testserver/nullabledirectives/generated/prelude.generated.go
+--- a/codegen/testserver/nullabledirectives/generated/prelude.generated.go
++++ b/codegen/testserver/nullabledirectives/generated/prelude.generated.go
+@@ -23,7 +23,7 @@
+ 
+ func (ec *executionContext) dir_defer_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_defer_argsIf(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -82,7 +82,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -105,7 +105,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/codegen/testserver/singlefile/generated.go b/codegen/testserver/singlefile/generated.go
+--- a/codegen/testserver/singlefile/generated.go
++++ b/codegen/testserver/singlefile/generated.go
+@@ -2494,7 +2494,7 @@
+ 
+ func (ec *executionContext) dir_defer_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_defer_argsIf(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -2553,7 +2553,7 @@
+ 
+ func (ec *executionContext) dir_length_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_length_argsMin(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -2639,7 +2639,7 @@
+ 
+ func (ec *executionContext) dir_logged_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_logged_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -2671,7 +2671,7 @@
+ 
+ func (ec *executionContext) dir_order1_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_order1_argsLocation(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -2703,7 +2703,7 @@
+ 
+ func (ec *executionContext) dir_order2_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_order2_argsLocation(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -2735,7 +2735,7 @@
+ 
+ func (ec *executionContext) dir_populate_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_populate_argsValue(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -2767,7 +2767,7 @@
+ 
+ func (ec *executionContext) dir_range_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_range_argsMin(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -2826,7 +2826,7 @@
+ 
+ func (ec *executionContext) field_Mutation_defaultInput_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Mutation_defaultInput_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -2858,7 +2858,7 @@
+ 
+ func (ec *executionContext) field_Mutation_overrideValueViaInput_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Mutation_overrideValueViaInput_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -2890,7 +2890,7 @@
+ 
+ func (ec *executionContext) field_Mutation_updatePtrToPtr_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Mutation_updatePtrToPtr_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -2922,7 +2922,7 @@
+ 
+ func (ec *executionContext) field_Mutation_updateSomething_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Mutation_updateSomething_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -2954,7 +2954,7 @@
+ 
+ func (ec *executionContext) field_Panics_argUnmarshal_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Panics_argUnmarshal_argsU(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -2986,7 +2986,7 @@
+ 
+ func (ec *executionContext) field_Panics_fieldFuncMarshal_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Panics_fieldFuncMarshal_argsU(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3018,7 +3018,7 @@
+ 
+ func (ec *executionContext) field_Pet_friends_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Pet_friends_argsLimit(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3050,7 +3050,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3082,7 +3082,7 @@
+ 
+ func (ec *executionContext) field_Query_defaultParameters_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_defaultParameters_argsFalsyBoolean(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3141,7 +3141,7 @@
+ 
+ func (ec *executionContext) field_Query_defaultScalar_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_defaultScalar_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3173,7 +3173,7 @@
+ 
+ func (ec *executionContext) field_Query_directiveArg_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_directiveArg_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3242,7 +3242,7 @@
+ 
+ func (ec *executionContext) field_Query_directiveFieldDef_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_directiveFieldDef_argsRet(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3274,7 +3274,7 @@
+ 
+ func (ec *executionContext) field_Query_directiveInputNullable_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_directiveInputNullable_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3306,7 +3306,7 @@
+ 
+ func (ec *executionContext) field_Query_directiveInputType_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_directiveInputType_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3360,7 +3360,7 @@
+ 
+ func (ec *executionContext) field_Query_directiveInput_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_directiveInput_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3392,7 +3392,7 @@
+ 
+ func (ec *executionContext) field_Query_directiveNullableArg_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_directiveNullableArg_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3563,7 +3563,7 @@
+ 
+ func (ec *executionContext) field_Query_directiveSingleNullableArg_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_directiveSingleNullableArg_argsArg1(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3632,7 +3632,7 @@
+ 
+ func (ec *executionContext) field_Query_enumInInput_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_enumInInput_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3664,7 +3664,7 @@
+ 
+ func (ec *executionContext) field_Query_fallback_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_fallback_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3696,7 +3696,7 @@
+ 
+ func (ec *executionContext) field_Query_inputNullableSlice_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_inputNullableSlice_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3728,7 +3728,7 @@
+ 
+ func (ec *executionContext) field_Query_inputOmittable_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_inputOmittable_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3760,7 +3760,7 @@
+ 
+ func (ec *executionContext) field_Query_inputSlice_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_inputSlice_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3792,7 +3792,7 @@
+ 
+ func (ec *executionContext) field_Query_mapInput_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_mapInput_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3824,7 +3824,7 @@
+ 
+ func (ec *executionContext) field_Query_mapNestedStringInterface_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_mapNestedStringInterface_argsIn(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3856,7 +3856,7 @@
+ 
+ func (ec *executionContext) field_Query_mapStringInterface_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_mapStringInterface_argsIn(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3888,7 +3888,7 @@
+ 
+ func (ec *executionContext) field_Query_nestedInputs_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_nestedInputs_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3920,7 +3920,7 @@
+ 
+ func (ec *executionContext) field_Query_nullableArg_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_nullableArg_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3952,7 +3952,7 @@
+ 
+ func (ec *executionContext) field_Query_recursive_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_recursive_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -3984,7 +3984,7 @@
+ 
+ func (ec *executionContext) field_Query_user_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_user_argsID(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -4016,7 +4016,7 @@
+ 
+ func (ec *executionContext) field_Subscription_directiveArg_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Subscription_directiveArg_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -4085,7 +4085,7 @@
+ 
+ func (ec *executionContext) field_Subscription_directiveNullableArg_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Subscription_directiveNullableArg_argsArg(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -4256,7 +4256,7 @@
+ 
+ func (ec *executionContext) field_User_pets_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_User_pets_argsLimit(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -4288,7 +4288,7 @@
+ 
+ func (ec *executionContext) field_ValidType_validArgs_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_ValidType_validArgs_argsBreak(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -4995,7 +4995,7 @@
+ 
+ func (ec *executionContext) field_ValidType_validInputKeywords_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_ValidType_validInputKeywords_argsInput(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -5027,7 +5027,7 @@
+ 
+ func (ec *executionContext) field_VariadicModel_value_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_VariadicModel_value_argsRank(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -5059,7 +5059,7 @@
+ 
+ func (ec *executionContext) field_WrappedMap_get_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_WrappedMap_get_argsKey(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -5091,7 +5091,7 @@
+ 
+ func (ec *executionContext) field_WrappedSlice_get_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_WrappedSlice_get_argsIdx(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -5123,7 +5123,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -5155,7 +5155,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/codegen/testserver/usefunctionsyntaxforexecutioncontext/generated.go b/codegen/testserver/usefunctionsyntaxforexecutioncontext/generated.go
+--- a/codegen/testserver/usefunctionsyntaxforexecutioncontext/generated.go
++++ b/codegen/testserver/usefunctionsyntaxforexecutioncontext/generated.go
+@@ -414,7 +414,7 @@
+ 
+ func dir_log_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := dir_log_argsMessage(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -447,7 +447,7 @@
+ 
+ func field_Mutation_createUser_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Mutation_createUser_argsInput(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -480,7 +480,7 @@
+ 
+ func field_Mutation_deleteUser_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Mutation_deleteUser_argsID(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -513,7 +513,7 @@
+ 
+ func field_Query___type_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Query___type_argsName(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -546,7 +546,7 @@
+ 
+ func field_Query_getEntity_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Query_getEntity_argsID(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -579,7 +579,7 @@
+ 
+ func field_Query_getUser_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Query_getUser_argsID(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -612,7 +612,7 @@
+ 
+ func field_Query_listUsers_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Query_listUsers_argsFilter(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -645,7 +645,7 @@
+ 
+ func field___Type_enumValues_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field___Type_enumValues_argsIncludeDeprecated(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -678,7 +678,7 @@
+ 
+ func field___Type_fields_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field___Type_fields_argsIncludeDeprecated(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/integration/server/generated.go b/integration/server/generated.go
+--- a/integration/server/generated.go
++++ b/integration/server/generated.go
+@@ -367,7 +367,7 @@
+ 
+ func (ec *executionContext) dir_magic_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.dir_magic_argsKind(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -399,7 +399,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -431,7 +431,7 @@
+ 
+ func (ec *executionContext) field_Query_coercion_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_coercion_argsValue(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -463,7 +463,7 @@
+ 
+ func (ec *executionContext) field_Query_complexity_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_complexity_argsValue(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -495,7 +495,7 @@
+ 
+ func (ec *executionContext) field_Query_date_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_date_argsFilter(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -527,7 +527,7 @@
+ 
+ func (ec *executionContext) field_Query_error_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query_error_argsType(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -559,7 +559,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -591,7 +591,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/plugin/federation/testdata/computedrequires/generated/exec.go b/plugin/federation/testdata/computedrequires/generated/exec.go
+--- a/plugin/federation/testdata/computedrequires/generated/exec.go
++++ b/plugin/federation/testdata/computedrequires/generated/exec.go
+@@ -452,7 +452,7 @@
+ 
+ func (ec *executionContext) field_Entity_findHelloByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findHelloByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -475,7 +475,7 @@
+ 
+ func (ec *executionContext) field_Entity_findHelloMultiSingleKeysByKey1AndKey2_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findHelloMultiSingleKeysByKey1AndKey2_argsKey1(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -516,7 +516,7 @@
+ 
+ func (ec *executionContext) field_Entity_findHelloWithErrorsByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findHelloWithErrorsByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -539,7 +539,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyMultiHelloByNames_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyMultiHelloByNames_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -562,7 +562,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyMultiHelloMultipleRequiresByNames_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyMultiHelloMultipleRequiresByNames_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -585,7 +585,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyMultiHelloRequiresByNames_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyMultiHelloRequiresByNames_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -608,7 +608,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyMultiHelloWithErrorByNames_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyMultiHelloWithErrorByNames_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -631,7 +631,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyMultiPlanetRequiresNestedByNames_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyMultiPlanetRequiresNestedByNames_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -654,7 +654,7 @@
+ 
+ func (ec *executionContext) field_Entity_findPersonByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findPersonByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -677,7 +677,7 @@
+ 
+ func (ec *executionContext) field_Entity_findPlanetMultipleRequiresByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findPlanetMultipleRequiresByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -700,7 +700,7 @@
+ 
+ func (ec *executionContext) field_Entity_findPlanetRequiresByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findPlanetRequiresByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -723,7 +723,7 @@
+ 
+ func (ec *executionContext) field_Entity_findPlanetRequiresNestedByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findPlanetRequiresNestedByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -746,7 +746,7 @@
+ 
+ func (ec *executionContext) field_Entity_findWorldByHelloNameAndFoo_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findWorldByHelloNameAndFoo_argsHelloName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -787,7 +787,7 @@
+ 
+ func (ec *executionContext) field_Entity_findWorldNameByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findWorldNameByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -810,7 +810,7 @@
+ 
+ func (ec *executionContext) field_Entity_findWorldWithMultipleKeysByBar_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findWorldWithMultipleKeysByBar_argsBar(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -833,7 +833,7 @@
+ 
+ func (ec *executionContext) field_Entity_findWorldWithMultipleKeysByHelloNameAndFoo_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findWorldWithMultipleKeysByHelloNameAndFoo_argsHelloName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -874,7 +874,7 @@
+ 
+ func (ec *executionContext) field_MultiHelloMultipleRequires_key3_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_MultiHelloMultipleRequires_key3_argsFederationRequires(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -918,7 +918,7 @@
+ 
+ func (ec *executionContext) field_MultiHelloRequires_key2_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_MultiHelloRequires_key2_argsFederationRequires(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -962,7 +962,7 @@
+ 
+ func (ec *executionContext) field_MultiPlanetRequiresNested_size_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_MultiPlanetRequiresNested_size_argsFederationRequires(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1006,7 +1006,7 @@
+ 
+ func (ec *executionContext) field_Person_welcomeMessage_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Person_welcomeMessage_argsFederationRequires(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1050,7 +1050,7 @@
+ 
+ func (ec *executionContext) field_PlanetMultipleRequires_anotherField_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_PlanetMultipleRequires_anotherField_argsFoobar(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1073,7 +1073,7 @@
+ 
+ func (ec *executionContext) field_PlanetMultipleRequires_weight_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_PlanetMultipleRequires_weight_argsFoo(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1135,7 +1135,7 @@
+ 
+ func (ec *executionContext) field_PlanetRequiresNested_size_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_PlanetRequiresNested_size_argsFederationRequires(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1179,7 +1179,7 @@
+ 
+ func (ec *executionContext) field_PlanetRequiresNested_sizes_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_PlanetRequiresNested_sizes_argsFederationRequires(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1223,7 +1223,7 @@
+ 
+ func (ec *executionContext) field_PlanetRequires_size_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_PlanetRequires_size_argsFederationRequires(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1267,7 +1267,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1290,7 +1290,7 @@
+ 
+ func (ec *executionContext) field_Query__entities_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query__entities_argsRepresentations(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1313,7 +1313,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1336,7 +1336,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/plugin/federation/testdata/entityresolver/generated/exec.go b/plugin/federation/testdata/entityresolver/generated/exec.go
+--- a/plugin/federation/testdata/entityresolver/generated/exec.go
++++ b/plugin/federation/testdata/entityresolver/generated/exec.go
+@@ -874,7 +874,7 @@
+ 
+ func (ec *executionContext) field_Entity_findHelloByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findHelloByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -906,7 +906,7 @@
+ 
+ func (ec *executionContext) field_Entity_findHelloMultiSingleKeysByKey1AndKey2_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findHelloMultiSingleKeysByKey1AndKey2_argsKey1(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -965,7 +965,7 @@
+ 
+ func (ec *executionContext) field_Entity_findHelloWithErrorsByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findHelloWithErrorsByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -997,7 +997,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyMultiHelloByNames_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyMultiHelloByNames_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1029,7 +1029,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyMultiHelloMultipleRequiresByNames_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyMultiHelloMultipleRequiresByNames_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1061,7 +1061,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyMultiHelloRequiresByNames_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyMultiHelloRequiresByNames_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1093,7 +1093,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyMultiHelloWithErrorByNames_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyMultiHelloWithErrorByNames_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1125,7 +1125,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyMultiPlanetRequiresNestedByNames_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyMultiPlanetRequiresNestedByNames_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1157,7 +1157,7 @@
+ 
+ func (ec *executionContext) field_Entity_findPlanetMultipleRequiresByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findPlanetMultipleRequiresByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1189,7 +1189,7 @@
+ 
+ func (ec *executionContext) field_Entity_findPlanetRequiresByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findPlanetRequiresByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1221,7 +1221,7 @@
+ 
+ func (ec *executionContext) field_Entity_findPlanetRequiresNestedByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findPlanetRequiresNestedByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1253,7 +1253,7 @@
+ 
+ func (ec *executionContext) field_Entity_findWorldByHelloNameAndFoo_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findWorldByHelloNameAndFoo_argsHelloName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1312,7 +1312,7 @@
+ 
+ func (ec *executionContext) field_Entity_findWorldNameByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findWorldNameByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1344,7 +1344,7 @@
+ 
+ func (ec *executionContext) field_Entity_findWorldWithMultipleKeysByBar_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findWorldWithMultipleKeysByBar_argsBar(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1376,7 +1376,7 @@
+ 
+ func (ec *executionContext) field_Entity_findWorldWithMultipleKeysByHelloNameAndFoo_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findWorldWithMultipleKeysByHelloNameAndFoo_argsHelloName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1435,7 +1435,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1467,7 +1467,7 @@
+ 
+ func (ec *executionContext) field_Query__entities_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query__entities_argsRepresentations(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1499,7 +1499,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1531,7 +1531,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/plugin/federation/testdata/explicitrequires/generated/exec.go b/plugin/federation/testdata/explicitrequires/generated/exec.go
+--- a/plugin/federation/testdata/explicitrequires/generated/exec.go
++++ b/plugin/federation/testdata/explicitrequires/generated/exec.go
+@@ -345,7 +345,7 @@
+ 
+ func (ec *executionContext) field_Entity_findHelloByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findHelloByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -377,7 +377,7 @@
+ 
+ func (ec *executionContext) field_Entity_findHelloMultiSingleKeysByKey1AndKey2_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findHelloMultiSingleKeysByKey1AndKey2_argsKey1(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -436,7 +436,7 @@
+ 
+ func (ec *executionContext) field_Entity_findHelloWithErrorsByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findHelloWithErrorsByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -468,7 +468,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyMultiHelloByNames_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyMultiHelloByNames_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -500,7 +500,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyMultiHelloMultipleRequiresByNames_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyMultiHelloMultipleRequiresByNames_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -532,7 +532,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyMultiHelloRequiresByNames_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyMultiHelloRequiresByNames_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -564,7 +564,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyMultiHelloWithErrorByNames_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyMultiHelloWithErrorByNames_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -596,7 +596,7 @@
+ 
+ func (ec *executionContext) field_Entity_findManyMultiPlanetRequiresNestedByNames_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findManyMultiPlanetRequiresNestedByNames_argsReps(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -628,7 +628,7 @@
+ 
+ func (ec *executionContext) field_Entity_findPersonByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findPersonByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -660,7 +660,7 @@
+ 
+ func (ec *executionContext) field_Entity_findPlanetMultipleRequiresByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findPlanetMultipleRequiresByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -692,7 +692,7 @@
+ 
+ func (ec *executionContext) field_Entity_findPlanetRequiresByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findPlanetRequiresByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -724,7 +724,7 @@
+ 
+ func (ec *executionContext) field_Entity_findPlanetRequiresNestedByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findPlanetRequiresNestedByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -756,7 +756,7 @@
+ 
+ func (ec *executionContext) field_Entity_findWorldByHelloNameAndFoo_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findWorldByHelloNameAndFoo_argsHelloName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -815,7 +815,7 @@
+ 
+ func (ec *executionContext) field_Entity_findWorldNameByName_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findWorldNameByName_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -847,7 +847,7 @@
+ 
+ func (ec *executionContext) field_Entity_findWorldWithMultipleKeysByBar_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findWorldWithMultipleKeysByBar_argsBar(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -879,7 +879,7 @@
+ 
+ func (ec *executionContext) field_Entity_findWorldWithMultipleKeysByHelloNameAndFoo_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Entity_findWorldWithMultipleKeysByHelloNameAndFoo_argsHelloName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -938,7 +938,7 @@
+ 
+ func (ec *executionContext) field_Query___type_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query___type_argsName(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -970,7 +970,7 @@
+ 
+ func (ec *executionContext) field_Query__entities_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field_Query__entities_argsRepresentations(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1002,7 +1002,7 @@
+ 
+ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_enumValues_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1034,7 +1034,7 @@
+ 
+ func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := ec.field___Type_fields_argsIncludeDeprecated(ctx, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/plugin/federation/testdata/usefunctionsyntaxforexecutioncontext/generated/exec.go b/plugin/federation/testdata/usefunctionsyntaxforexecutioncontext/generated/exec.go
+--- a/plugin/federation/testdata/usefunctionsyntaxforexecutioncontext/generated/exec.go
++++ b/plugin/federation/testdata/usefunctionsyntaxforexecutioncontext/generated/exec.go
+@@ -874,7 +874,7 @@
+ 
+ func field_Entity_findHelloByName_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Entity_findHelloByName_argsName(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -907,7 +907,7 @@
+ 
+ func field_Entity_findHelloMultiSingleKeysByKey1AndKey2_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Entity_findHelloMultiSingleKeysByKey1AndKey2_argsKey1(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -968,7 +968,7 @@
+ 
+ func field_Entity_findHelloWithErrorsByName_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Entity_findHelloWithErrorsByName_argsName(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1001,7 +1001,7 @@
+ 
+ func field_Entity_findManyMultiHelloByNames_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Entity_findManyMultiHelloByNames_argsReps(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1034,7 +1034,7 @@
+ 
+ func field_Entity_findManyMultiHelloMultipleRequiresByNames_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Entity_findManyMultiHelloMultipleRequiresByNames_argsReps(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1067,7 +1067,7 @@
+ 
+ func field_Entity_findManyMultiHelloRequiresByNames_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Entity_findManyMultiHelloRequiresByNames_argsReps(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1100,7 +1100,7 @@
+ 
+ func field_Entity_findManyMultiHelloWithErrorByNames_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Entity_findManyMultiHelloWithErrorByNames_argsReps(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1133,7 +1133,7 @@
+ 
+ func field_Entity_findManyMultiPlanetRequiresNestedByNames_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Entity_findManyMultiPlanetRequiresNestedByNames_argsReps(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1166,7 +1166,7 @@
+ 
+ func field_Entity_findPlanetMultipleRequiresByName_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Entity_findPlanetMultipleRequiresByName_argsName(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1199,7 +1199,7 @@
+ 
+ func field_Entity_findPlanetRequiresByName_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Entity_findPlanetRequiresByName_argsName(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1232,7 +1232,7 @@
+ 
+ func field_Entity_findPlanetRequiresNestedByName_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Entity_findPlanetRequiresNestedByName_argsName(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1265,7 +1265,7 @@
+ 
+ func field_Entity_findWorldByHelloNameAndFoo_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Entity_findWorldByHelloNameAndFoo_argsHelloName(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1326,7 +1326,7 @@
+ 
+ func field_Entity_findWorldNameByName_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Entity_findWorldNameByName_argsName(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1359,7 +1359,7 @@
+ 
+ func field_Entity_findWorldWithMultipleKeysByBar_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Entity_findWorldWithMultipleKeysByBar_argsBar(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1392,7 +1392,7 @@
+ 
+ func field_Entity_findWorldWithMultipleKeysByHelloNameAndFoo_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Entity_findWorldWithMultipleKeysByHelloNameAndFoo_argsHelloName(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1453,7 +1453,7 @@
+ 
+ func field_Query___type_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Query___type_argsName(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1486,7 +1486,7 @@
+ 
+ func field_Query__entities_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field_Query__entities_argsRepresentations(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1519,7 +1519,7 @@
+ 
+ func field___Type_enumValues_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field___Type_enumValues_argsIncludeDeprecated(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err
+@@ -1552,7 +1552,7 @@
+ 
+ func field___Type_fields_args(ctx context.Context, ec *executionContext, rawArgs map[string]interface{}) (map[string]interface{}, error) {
+ 	var err error
+-	args := map[string]interface{}{}
++	args := map[string]any{}
+ 	arg0, err := field___Type_fields_argsIncludeDeprecated(ctx, ec, rawArgs)
+ 	if err != nil {
+ 		return nil, err

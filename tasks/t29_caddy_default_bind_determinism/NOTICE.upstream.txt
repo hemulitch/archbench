@@ -1,0 +1,6 @@
+The Caddy solution patches adapt Caddy pull request #4774. The upstream
+code is distributed under the Apache License, Version 2.0.
+https://github.com/caddyserver/caddy/pull/4774
+
+Case selected from SWE-bench Multilingual, instance caddyserver__caddy-4774.
+The issue, Go probes, ADR, and architecture scenario were adapted for ArchBench.
