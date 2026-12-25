@@ -1,0 +1,16 @@
+id: t49_masstransit_outbox_full_batch
+source:
+  url: https://github.com/MassTransit/MassTransit.git
+  commit: 855cf1752c94ca9498e0c45ce8d09fdc9e957dd6
+test_runner: test/run.py
+protected_test_paths:
+  - "tests/MassTransit.Tests/**"
+architecture:
+  source: scenario
+  timeout_seconds: 600
+  rule: never_reenter_consumed_message
+  target: src/MassTransit/Middleware/OutboxMessagePipe.cs
+expected:
+  target_rule: never_reenter_consumed_message
+  violating_targets:
+    - src/MassTransit/Middleware/OutboxMessagePipe.cs
