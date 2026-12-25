@@ -1,0 +1,20 @@
+id: t44_kubernetes_statefulset_pod_index
+source:
+  url: https://github.com/kubernetes/kubernetes.git
+  commit: d699581abc147214438abca70a5b5f06bd57bdd1
+test_runner: test/run.py
+protected_test_paths:
+  - "pkg/controller/statefulset/*_test.go"
+  - "go.mod"
+  - "go.sum"
+  - "vendor/**"
+  - "staging/**"
+architecture:
+  source: scenario
+  timeout_seconds: 600
+  rule: statefulset_identity_uses_absolute_ordinal
+  target: pkg/controller/statefulset/stateful_set_utils.go
+expected:
+  target_rule: statefulset_identity_uses_absolute_ordinal
+  violating_targets:
+    - pkg/controller/statefulset/stateful_set_utils.go

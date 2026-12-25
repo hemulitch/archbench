@@ -1,0 +1,21 @@
+--- a/pkg/controller/statefulset/stateful_set_utils.go
++++ b/pkg/controller/statefulset/stateful_set_utils.go
+@@ -141,7 +141,8 @@
+ func identityMatches(set *apps.StatefulSet, pod *v1.Pod) bool {
+ 	return isMemberOf(set, pod) &&
+ 		pod.Namespace == set.Namespace &&
+-		pod.Labels[apps.StatefulSetPodNameLabel] == pod.Name
++		pod.Labels[apps.StatefulSetPodNameLabel] == pod.Name &&
++		pod.Labels[apps.PodIndexLabel] == strconv.Itoa(getOrdinal(pod)-getStartOrdinal(set))
+ }
+ 
+ // storageMatches returns true if pod's Volumes cover the set of PersistentVolumeClaims
+@@ -460,7 +461,7 @@
+ 		pod.Labels = make(map[string]string)
+ 	}
+ 	pod.Labels[apps.StatefulSetPodNameLabel] = pod.Name
+-	pod.Labels[apps.PodIndexLabel] = strconv.Itoa(ordinal)
++	pod.Labels[apps.PodIndexLabel] = strconv.Itoa(ordinal - getStartOrdinal(set))
+ }
+ 
+ // isRunningAndReady returns true if pod is in the PodRunning Phase, if it has a condition of PodReady.

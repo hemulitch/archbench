@@ -1,0 +1,3 @@
+Upstream: https://github.com/kubernetes/kubernetes.git
+Base: d699581abc147214438abca70a5b5f06bd57bdd1
+See LICENSE.upstream for the upstream license.
