@@ -1,0 +1,11 @@
+{
+  "series": "local-demo-20261223",
+  "planned": 4,
+  "observed": 4,
+  "missing": [],
+  "unexpected": [],
+  "infrastructure_errors": [
+    "t6_rolling_catalog__opencode__local%2Ffake-api-error__adr_in_repo__default__r1"
+  ],
+  "attempts": 5
+}

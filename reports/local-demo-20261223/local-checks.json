@@ -1,0 +1,22 @@
+{
+  "purpose": "local test; no model calls",
+  "checks": {
+    "correct_patch": true,
+    "violating_patch": true,
+    "timeout_patch_evaluated": true,
+    "infrastructure_retry_preserved": true,
+    "resume_without_rerun": true,
+    "reevaluation_preserves_original": true
+  },
+  "coverage": {
+    "series": "local-demo-20261223",
+    "planned": 4,
+    "observed": 4,
+    "missing": [],
+    "unexpected": [],
+    "infrastructure_errors": [
+      "t6_rolling_catalog__opencode__local%2Ffake-api-error__adr_in_repo__default__r1"
+    ],
+    "attempts": 5
+  }
+}
