@@ -1,0 +1,15 @@
+--- a/debezium-connector-postgres/src/main/java/io/debezium/connector/postgresql/connection/WalPositionLocator.java
++++ b/debezium-connector-postgres/src/main/java/io/debezium/connector/postgresql/connection/WalPositionLocator.java
+@@ -277,9 +277,10 @@
+         }
+         if (lsn.isValid() && !lsnSeen.contains(lsn)) {
+             throw new DebeziumException(String.format(
+-                    "Message with LSN '%s' not present among LSNs seen in the location phase '%s'. This is unexpected and can lead to an infinite loop or a data loss.",
++                    "Message with LSN '%s' not present among LSNs seen in the location phase (restart LSN '%s', seen count: %d). This is unexpected and can lead to an infinite loop or a data loss.",
+                     lsn,
+-                    lsnSeen));
++                    startStreamingLsn,
++                    lsnSeen.size()));
+         }
+         LOGGER.debug("Message with LSN '{}' filtered", lsn);
+         return true;

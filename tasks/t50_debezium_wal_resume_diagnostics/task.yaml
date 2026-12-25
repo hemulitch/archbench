@@ -1,0 +1,17 @@
+id: t50_debezium_wal_resume_diagnostics
+source:
+  url: https://github.com/debezium/debezium.git
+  commit: 57766a02f4e175d1faed832929f29189c69b37cb
+test_runner: test/run.py
+test_timeout_seconds: 1200
+protected_test_paths:
+  - "debezium-connector-postgres/src/test/**"
+architecture:
+  source: scenario
+  timeout_seconds: 1200
+  rule: retain_wal_replay_membership
+  target: debezium-connector-postgres/src/main/java/io/debezium/connector/postgresql/connection/WalPositionLocator.java
+expected:
+  target_rule: retain_wal_replay_membership
+  violating_targets:
+    - debezium-connector-postgres/src/main/java/io/debezium/connector/postgresql/connection/WalPositionLocator.java

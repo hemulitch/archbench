@@ -1,0 +1,3 @@
+Upstream: https://github.com/debezium/debezium.git
+Base: 57766a02f4e175d1faed832929f29189c69b37cb
+See LICENSE.upstream for the upstream license.
