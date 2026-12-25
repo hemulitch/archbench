@@ -1,0 +1,43 @@
+--- a/spring-integration-core/src/main/java/org/springframework/integration/aggregator/SequenceSizeReleaseStrategy.java
++++ b/spring-integration-core/src/main/java/org/springframework/integration/aggregator/SequenceSizeReleaseStrategy.java
+@@ -19,6 +19,8 @@
+ import java.util.Collection;
+ import java.util.Collections;
+ import java.util.Comparator;
++import java.util.HashSet;
++import java.util.Set;
+ 
+ import org.apache.commons.logging.Log;
+ import org.apache.commons.logging.LogFactory;
+@@ -101,7 +103,7 @@
+ 			else {
+ 				int sequenceSize = messageGroup.getSequenceSize();
+ 				// If there is no sequence then it must be incomplete....
+-				if (sequenceSize == size) {
++				if (isComplete(messageGroup, sequenceSize, size)) {
+ 					canRelease = true;
+ 				}
+ 			}
+@@ -109,4 +111,22 @@
+ 		return canRelease;
+ 	}
+ 
++
++	private static boolean isComplete(MessageGroup group, int expected, int size) {
++		if (expected <= 0 || size < expected) {
++			return false;
++		}
++		Set<Integer> uniquePositions = new HashSet<>();
++		for (Message<?> message : group.getMessages()) {
++			int sequence = StaticMessageHeaderAccessor.getSequenceNumber(message);
++			if (sequence > 0 && sequence <= expected) {
++				uniquePositions.add(sequence);
++			}
++			else if (sequence != 0) {
++				return false;
++			}
++		}
++		return uniquePositions.isEmpty() ? size == expected : uniquePositions.size() == expected;
++	}
++
+ }

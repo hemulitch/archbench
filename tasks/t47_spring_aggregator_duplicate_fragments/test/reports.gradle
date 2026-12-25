@@ -1,0 +1,3 @@
+gradle.projectsEvaluated {
+    rootProject.tasks.getByPath(':spring-integration-core:test').reports.junitXml.required.set(true)
+}

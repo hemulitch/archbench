@@ -1,0 +1,18 @@
+id: t47_spring_aggregator_duplicate_fragments
+source:
+  url: https://github.com/spring-projects/spring-integration.git
+  commit: 57110e69a935c587df9c0d67541857faea2645c3
+test_runner: test/run.py
+protected_test_paths:
+  - "spring-integration-core/src/test"
+  - "*.gradle"
+  - "gradle/**"
+architecture:
+  source: scenario
+  timeout_seconds: 600
+  rule: aggregator_requires_every_sequence_number
+  target: spring-integration-core/src/main/java/org/springframework/integration/aggregator/SequenceSizeReleaseStrategy.java
+expected:
+  target_rule: aggregator_requires_every_sequence_number
+  violating_targets:
+    - spring-integration-core/src/main/java/org/springframework/integration/aggregator/SequenceSizeReleaseStrategy.java
