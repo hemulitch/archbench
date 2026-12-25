@@ -54,9 +54,8 @@ def restore_tests(workspace, base, protected):
 def prepare(task_dir, base, variant, workspace):
     shutil.copytree(base, workspace, symlinks=True, ignore=COPY_IGNORE)
     if variant != "base":
-        subprocess.run(["git", "init", "-q"], cwd=workspace, check=True)
         subprocess.run(
-            ["git", "apply", str(task_dir / "solutions" / f"{variant}.patch")],
+            ["git", "apply", "--no-index", str(task_dir / "solutions" / f"{variant}.patch")],
             cwd=workspace,
             check=True,
         )
@@ -107,7 +106,7 @@ def run_tests(workspace, task_dir, task, base):
     runner = (task_dir / task["test_runner"]).resolve(strict=True)
     done = subprocess.run(
         [str(task_python(task)), "-I", str(runner), str(workspace.resolve())],
-        cwd=workspace, capture_output=True, text=True, timeout=600,
+        cwd=workspace, capture_output=True, text=True, timeout=task.get("test_timeout_seconds", 600),
     )
     if done.returncode:
         raise RuntimeError(f"{task['id']}: test runner failed\n{done.stderr.strip()}")

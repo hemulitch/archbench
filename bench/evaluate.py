@@ -77,11 +77,10 @@ def evaluate(task_dir, patch_text):
         workspace = Path(tmp) / "workspace"
         shutil.copytree(base, workspace, symlinks=True, ignore=COPY_IGNORE)
         if patch_text.strip():
-            subprocess.run(["git", "init", "-q"], cwd=workspace, check=True)
             patch_file = Path(tmp) / "agent.patch"
             patch_file.write_text(patch_text, encoding="utf-8")
             applied = subprocess.run(
-                ["git", "apply", "--whitespace=nowarn", str(patch_file)],
+                ["git", "apply", "--no-index", "--whitespace=nowarn", str(patch_file)],
                 cwd=workspace,
                 capture_output=True,
                 text=True,

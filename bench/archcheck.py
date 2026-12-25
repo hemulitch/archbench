@@ -60,7 +60,7 @@ def check_scenario(workspace, task, base_root, task_dir):
             cwd=workspace,
             capture_output=True,
             text=True,
-            timeout=60,
+            timeout=arch.get("timeout_seconds", 60),
         )
         if done.returncode:
             detail = done.stderr.strip().splitlines()

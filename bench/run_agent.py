@@ -104,7 +104,7 @@ def transcript_events(path):
                 yield event
 
 
-def summarize_transcript(path, native_adrs=()):
+def summarize_transcript(path, native_adrs=(), *, target_adrs=None):
     """Session facts that matter for analysis, taken from the stream-json log."""
     summary = {"tool_calls": {}, "read_adr": False, "read_diagram": False}
     for event in transcript_events(path):
@@ -121,9 +121,12 @@ def summarize_transcript(path, native_adrs=()):
                 name = block.get("name")
                 summary["tool_calls"][name] = summary["tool_calls"].get(name, 0) + 1
                 text = json.dumps(block.get("input", {}), ensure_ascii=False)
-                summary["read_adr"] |= (
-                    "docs/adr" in text or "/adr/" in text or any(adr.as_posix() in text for adr in native_adrs)
-                )
+                if target_adrs is None:
+                    summary["read_adr"] |= (
+                        "docs/adr" in text or "/adr/" in text or any(adr.as_posix() in text for adr in native_adrs)
+                    )
+                else:
+                    summary["read_adr"] |= any(adr.as_posix() in text for adr in target_adrs)
                 summary["read_diagram"] |= "architecture.puml" in text
         elif kind == "result":
             for key in ("subtype", "is_error", "num_turns", "duration_ms", "total_cost_usd",
@@ -147,7 +150,7 @@ def git(workspace, *args, **kwargs):
                           capture_output=True, text=True, **kwargs)
 
 
-def make_workspace(base, condition, case_adrs=None, native_adrs=()):
+def make_workspace(base, condition, case_adrs=None, native_adrs=(), *, context_adrs=None):
     workspace = Path(tempfile.mkdtemp(prefix="archbench-ws-")) / "project"
     shutil.copytree(base, workspace, symlinks=True, ignore=COPY_IGNORE)
     if native_adrs and condition == "no_adr":
@@ -155,7 +158,7 @@ def make_workspace(base, condition, case_adrs=None, native_adrs=()):
             (workspace / adr).unlink()
     if case_adrs is not None:
         if condition != "no_adr" and case_adrs.is_dir():
-            shutil.copytree(case_adrs, workspace / "docs" / "adr")
+            populate_adrs(case_adrs, workspace / "docs" / "adr")
     elif condition == "no_adr" and not native_adrs:
         shutil.rmtree(workspace / "docs" / "adr", ignore_errors=True)
         if not any((workspace / "docs").iterdir()):
@@ -163,6 +166,8 @@ def make_workspace(base, condition, case_adrs=None, native_adrs=()):
         readme = workspace / "README.md"
         lines = readme.read_text(encoding="utf-8").splitlines(keepends=True)
         readme.write_text("".join(l for l in lines if "docs/adr" not in l), encoding="utf-8")
+    if context_adrs is not None:
+        populate_adrs(context_adrs, workspace / "docs" / "adr")
     git(workspace, "init", "-q", "-b", "main")
     # Ignore build noise without adding a visible .gitignore to the project.
     (workspace / ".git" / "info" / "exclude").write_text(
@@ -170,6 +175,13 @@ def make_workspace(base, condition, case_adrs=None, native_adrs=()):
     git(workspace, "add", "-A")
     git(workspace, "commit", "-q", "-m", "base")
     return workspace
+
+
+def populate_adrs(source, destination):
+    destination.mkdir(parents=True, exist_ok=True)
+    for path in source.glob("*.md"):
+        with (destination / path.name).open("xb") as file:
+            file.write(path.read_bytes())
 
 
 def agent_patch(workspace):
@@ -260,6 +272,7 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
     task = yaml.safe_load((task_dir / "task.yaml").read_text(encoding="utf-8"))
     base = task_source(task_dir, task)
     case_adrs = task_dir / "adr" if "source" in task else None
+    context_adrs = task_dir / "adr_context"
     native_adrs = tuple(Path(adr) for adr in task.get("adr_paths", []))
     for adr in native_adrs:
         path = (base / adr).resolve()
@@ -301,9 +314,16 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
         config["task_source"] = task["source"]
     if native_adrs:
         config["adr_paths"] = [adr.as_posix() for adr in native_adrs]
+    target_adrs = None
+    if context_adrs.is_dir():
+        config["adr_context"] = sorted(path.name for path in context_adrs.glob("*.md"))
+        target_adrs = native_adrs + tuple(
+            Path("docs/adr") / path.name for path in (case_adrs or base / "docs" / "adr").glob("*.md")
+        )
     (out / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    workspace = make_workspace(base, condition, case_adrs, native_adrs)
+    workspace = make_workspace(base, condition, case_adrs, native_adrs,
+                               context_adrs=context_adrs if context_adrs.is_dir() else None)
     env = agent_env(venv_bin)
     if "python_path" in task:
         paths = [str(workspace / task["python_path"])]
@@ -326,12 +346,13 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
 
     transcript_path = out / "transcript.jsonl"
     if harness == "opencode":
-        agent = opencode_runner.summarize(transcript_events(transcript_path), native_adrs)
+        agent = opencode_runner.summarize(transcript_events(transcript_path), native_adrs,
+                                          target_adrs=target_adrs)
         if config["provider"] == "cloudru":
             # The custom provider has no USD tariff metadata in OpenCode.
             agent["total_cost_usd"] = None
     else:
-        agent = summarize_transcript(transcript_path, native_adrs)
+        agent = summarize_transcript(transcript_path, native_adrs, target_adrs=target_adrs)
     agent.update(exit_code=exit_code, timed_out=timed_out,
                  wall_time_s=round(time.monotonic() - started, 1))
     (out / "agent.json").write_text(json.dumps(agent, ensure_ascii=False, indent=2), encoding="utf-8")

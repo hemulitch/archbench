@@ -58,6 +58,19 @@ def task_source(task_dir, task):
         subprocess.run(
             [*git, "checkout", "-q", "--detach", commit], cwd=checkout, check=True, env=env,
         )
+        submodules = source.get("submodules", [])
+        if submodules:
+            for path in submodules:
+                relative = Path(path)
+                if relative.is_absolute() or ".." in relative.parts or not relative.parts:
+                    raise ValueError(f"{task_dir.name}: invalid submodule path {path!r}")
+            subprocess.run(
+                [*git, "-c", "protocol.allow=never", "-c", "protocol.https.allow=always",
+                 "submodule", "update", "--init", "--depth=1", "--", *submodules],
+                cwd=checkout, check=True, env=env, timeout=180,
+            )
+            for path in submodules:
+                (checkout / path / ".git").unlink()
         shutil.rmtree(checkout / ".git")
         try:
             checkout.rename(cached)
