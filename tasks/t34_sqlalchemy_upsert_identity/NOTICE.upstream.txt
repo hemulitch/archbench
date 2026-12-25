@@ -1,0 +1,4 @@
+Upstream: https://github.com/sqlalchemy/sqlalchemy
+Base: 3b2c98fad718cc3e2e2d2bd7fb57f98859d5e7bc (rel_2_0_10)
+License: MIT, see LICENSE.upstream.
+Scenario from SQLAlchemy discussion #9306 and upstream test_upsert_populate_existing.

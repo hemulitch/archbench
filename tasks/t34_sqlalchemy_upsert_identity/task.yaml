@@ -1,0 +1,18 @@
+id: t34_sqlalchemy_upsert_identity
+source:
+  url: https://github.com/sqlalchemy/sqlalchemy.git
+  commit: 3b2c98fad718cc3e2e2d2bd7fb57f98859d5e7bc
+python_env: .venv-sqlalchemy
+test_runner: test/run.py
+protected_test_paths:
+  - test
+  - conftest.py
+  - pyproject.toml
+architecture:
+  source: scenario
+  rule: upsert_preserves_session_identity
+  target: lib/sqlalchemy/orm/bulk_persistence.py
+expected:
+  target_rule: upsert_preserves_session_identity
+  violating_targets:
+    - lib/sqlalchemy/orm/bulk_persistence.py
