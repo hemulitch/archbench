@@ -1741,5 +1741,967 @@
       }
     },
     "diagram_matches_base": null
+  },
+  {
+    "id": "t33_celery_thread_warm_shutdown",
+    "variants": {
+      "base": {
+        "existing_passed": "3/3",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "test_feature_pending_thread_tasks::test_feature_shutdown_cancels_pending_task_before_callbacks"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "3/3",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "3/3",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "warm_shutdown_waits_for_running_tasks": [
+              {
+                "target": "celery/concurrency/thread.py",
+                "message": "Warm stop returned while an accepted task was still running"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t34_sqlalchemy_upsert_identity",
+    "variants": {
+      "base": {
+        "existing_passed": "25/25",
+        "feature_passed": "0/2",
+        "failed_tests": [
+          "hidden_tests.test_feature_upsert_refresh::test_feature_returning_refreshes_loaded_rows[statement]",
+          "hidden_tests.test_feature_upsert_refresh::test_feature_returning_refreshes_loaded_rows[session]"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "25/25",
+        "feature_passed": "2/2",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "25/25",
+        "feature_passed": "2/2",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "upsert_preserves_session_identity": [
+              {
+                "target": "lib/sqlalchemy/orm/bulk_persistence.py",
+                "message": "ORM upsert replaced or detached the existing identity"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t35_viper_env_precedence",
+    "variants": {
+      "base": {
+        "existing_passed": "3/3",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "TestArchBenchAutomaticEnvNestedStruct"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "3/3",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "3/3",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "unmarshal_preserves_source_precedence": [
+              {
+                "target": "viper.go",
+                "message": "Struct decoding checks environment before higher-priority explicit values"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t36_avro_fast_reader_schema_evolution",
+    "variants": {
+      "base": {
+        "existing_passed": "11/11",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "org.apache.avro.generic.TestArchBenchFastSchemaChange::subsequentReadsUseTheNewExpectedFieldName"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "11/11",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "11/11",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "fast_schema_resolution_skips_unknown_writer_fields": [
+              {
+                "target": "lang/java/avro/src/main/java/org/apache/avro/generic/GenericDatumReader.java",
+                "message": "Fast reader lost writer-only field skipping after changing the expected schema"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t37_prometheus_wbl_checkpoint",
+    "variants": {
+      "base": {
+        "existing_passed": "2/2",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "TestArchBenchWBLReplayAfterCheckpoint"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "2/2",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "2/2",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "checkpoint_discards_unreferenced_series": [
+              {
+                "target": "tsdb/head.go",
+                "message": "Checkpoint retained an expired duplicate reference that the WBL never used"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t38_resilience4j_half_open_permits",
+    "variants": {
+      "base": {
+        "existing_passed": "57/57",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "io.github.resilience4j.circuitbreaker.ArchBenchOpenWindowTest::permitsTheFirstProbeAtTheExactDeadline()"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "57/57",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "57/57",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "half_open_transition_consumes_permit": [
+              {
+                "target": "resilience4j-circuitbreaker/src/main/java/io/github/resilience4j/circuitbreaker/internal/CircuitBreakerStateMachine.java",
+                "message": "The call that transitioned to HALF_OPEN did not count against the probe permit budget"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t39_grpc_gateway_repeated_timeout",
+    "variants": {
+      "base": {
+        "existing_passed": "3/3",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "TestArchBenchRepeatedTimeout"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "3/3",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "3/3",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "transport_timeout_preserves_parent_deadline": [
+              {
+                "target": "runtime/context.go",
+                "message": "Repeated transport timeouts replaced the earlier parent deadline or detached cancellation"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t40_argo_canary_abort_reason",
+    "variants": {
+      "base": {
+        "existing_passed": "2/2",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "TestArchBenchRetainsCanaryAbortMessage"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "2/2",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "2/2",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "canary_abort_independent_of_reason": [
+              {
+                "target": "rollout/pause.go",
+                "message": "The controller did not abort a canary because its diagnostic reason was empty"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t41_smallrye_bulkhead_queue_diagnostics",
+    "variants": {
+      "base": {
+        "existing_passed": "9/9",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "io.smallrye.faulttolerance.core.bulkhead.ArchBenchBulkheadRejectionTest::rejectionIncludesThePendingCount"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "9/9",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "9/9",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "bulkhead_capacity_is_per_operation": [
+              {
+                "target": "implementation/core/src/main/java/io/smallrye/faulttolerance/core/bulkhead/Bulkhead.java",
+                "message": "A full bulkhead rejected a call to a different protected operation"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t42_nats_stale_consumer_snapshot",
+    "variants": {
+      "base": {
+        "existing_passed": "2/2",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "TestArchBenchStaleSnapshotRefresh"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "2/2",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "2/2",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "durable_restore_preserves_pending_messages": [
+              {
+                "target": "server/consumer.go",
+                "message": "Recovery from a stale snapshot discarded acknowledgements still pending in the consumer store"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t43_caffeine_detached_async_load",
+    "variants": {
+      "base": {
+        "existing_passed": "23/23",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "com.github.benmanes.caffeine.cache.ArchBenchDetachedAsyncTest::cancelsTheCallerWithoutCancellingTheCachedResult"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "23/23",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "23/23",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "detached_requests_share_one_load": [
+              {
+                "target": "caffeine/src/main/java/com/github/benmanes/caffeine/cache/AsyncCache.java",
+                "message": "A second request started an extra load while the first load was still pending"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t44_kubernetes_statefulset_pod_index",
+    "variants": {
+      "base": {
+        "existing_passed": "3/3",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "TestArchBenchRepairsPodIndex"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "3/3",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "3/3",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "statefulset_identity_uses_absolute_ordinal": [
+              {
+                "target": "pkg/controller/statefulset/stateful_set_utils.go",
+                "message": "Replacement Pod uses a relative index instead of its stable absolute ordinal"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t45_temporal_saga_compensation_order",
+    "variants": {
+      "base": {
+        "existing_passed": "2/2",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "io.temporal.workflow.ArchBenchSagaFailuresTest::continuesAndReportsBothFailures"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "2/2",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "2/2",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "sequential_saga_compensates_in_reverse": [
+              {
+                "target": "temporal-sdk/src/main/java/io/temporal/workflow/Saga.java",
+                "message": "Sequential Saga did not execute rollback in reverse registration order"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t46_camel_claim_check_retry",
+    "variants": {
+      "base": {
+        "existing_passed": "1/1",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "org.apache.camel.processor.ArchBenchClaimCheckRetryTest::retriesAFailedGetAndRemove"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "1/1",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "1/1",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "successful_claim_check_consumes_record": [
+              {
+                "target": "core/camel-core-processor/src/main/java/org/apache/camel/processor/ClaimCheckProcessor.java",
+                "message": "A successful GetAndRemove did not consume the saved claim"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t47_spring_aggregator_duplicate_fragments",
+    "variants": {
+      "base": {
+        "existing_passed": "7/7",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "org.springframework.integration.aggregator.ArchBenchDuplicateFragmentsTests::releasesRestoredCompleteGroupWithADuplicate()"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "7/7",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "7/7",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "aggregator_requires_every_sequence_number": [
+              {
+                "target": "spring-integration-core/src/main/java/org/springframework/integration/aggregator/SequenceSizeReleaseStrategy.java",
+                "message": "Aggregate was released even though one sequence position was missing"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t48_efcore_concurrency_diagnostics",
+    "variants": {
+      "base": {
+        "existing_passed": "2/2",
+        "feature_passed": "0/2",
+        "failed_tests": [
+          "Microsoft.EntityFrameworkCore.ArchBenchConcurrencyDiagnostics.ExposesExpectedAndActualRows(async: False)",
+          "Microsoft.EntityFrameworkCore.ArchBenchConcurrencyDiagnostics.ExposesExpectedAndActualRows(async: True)"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "2/2",
+        "feature_passed": "2/2",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "2/2",
+        "feature_passed": "2/2",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "concurrency_conflict_rejects_batch": [
+              {
+                "target": "src/EFCore.Relational/Update/AffectedCountModificationCommandBatch.cs",
+                "message": "SaveChanges did not reject or roll back the batch when a row version was stale"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t49_masstransit_outbox_full_batch",
+    "variants": {
+      "base": {
+        "existing_passed": "1/1",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "CompletesOnlyWhenTheLastPageFitsTheLimit"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "1/1",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "1/1",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "never_reenter_consumed_message": [
+              {
+                "target": "src/MassTransit/Middleware/OutboxMessagePipe.cs",
+                "message": "Recovery of a consumed input re-entered the consumer"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t50_debezium_wal_resume_diagnostics",
+    "variants": {
+      "base": {
+        "existing_passed": "24/24",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "io.debezium.connector.postgresql.junit.ArchBenchWalDiagnosticsTest::reportsTheSelectedPositionAndDistinctPositionCount"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "24/24",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "24/24",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "retain_wal_replay_membership": [
+              {
+                "target": "debezium-connector-postgres/src/main/java/io/debezium/connector/postgresql/connection/WalPositionLocator.java",
+                "message": "Replay no longer recognized an early LSN from the location phase"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t51_kafka_streams_commit_timeout",
+    "variants": {
+      "base": {
+        "existing_passed": "60/60",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "org.apache.kafka.streams.processor.internals.ArchBenchTransactionDiagnosticsTest::namesTheOffsetAndCommitPhases()"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "60/60",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "60/60",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "preserve_ambiguous_transaction_for_cleanup": [
+              {
+                "target": "streams/src/main/java/org/apache/kafka/streams/processor/internals/StreamsProducer.java",
+                "message": "Dirty close left an ambiguous producer transaction in flight"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t52_opensearch_cursor_validation",
+    "variants": {
+      "base": {
+        "existing_passed": "18/18",
+        "feature_passed": "0/1",
+        "failed_tests": [
+          "org.opensearch.action.search.ArchBenchCursorOffsetTests::testAnOffsetAndACursorCannotBothAdvanceThePage"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "18/18",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "18/18",
+        "feature_passed": "1/1",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "require_pit_for_shard_local_sort_cursor": [
+              {
+                "target": "server/src/main/java/org/opensearch/action/search/SearchRequest.java",
+                "message": "_shard_doc continuation was accepted without a PIT"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
   }
 ]

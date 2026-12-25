@@ -50,6 +50,28 @@
 | [t30_three_camera_json_compat](tasks/t30_three_camera_json_compat/arch/rule.md) | Three.js · SWE-bench Multilingual | Сериализация вектора `up` камеры | Загрузка старого JSON сохраняет значения по умолчанию | Чтение документа без поля `up` | Загрузчик требует новое поле у старого документа |
 | [t31_tokio_broadcast_close](tasks/t31_tokio_broadcast_close/arch/rule.md) | Tokio · SWE-bench Multilingual | Повторная подписка на закрытый broadcast-канал | Получатель сохраняет доступ к буферу и сообщению об отставании | Штатные тесты broadcast после закрытия отправителя | Отставший получатель преждевременно видит `Closed` |
 | [t32_three_shared_materials](tasks/t32_three_shared_materials/arch/rule.md) | Three.js · SWE-bench Multilingual | Независимые списки слотов у клона | Клон разделяет экземпляры материалов с исходным объектом | Идентичность материалов и наблюдаемое изменение общего объекта | Клон создаёт новые материалы для каждого слота |
+| [t33_celery_thread_warm_shutdown](tasks/t33_celery_thread_warm_shutdown/arch/rule.md) | Celery | Отмена ожидающих задач пула threads | Начатая задача завершается до возврата из warm stop | Задача удерживает поток, пока второй поток вызывает stop | Остановка возвращается до завершения начатой задачи |
+| [t34_sqlalchemy_upsert_identity](tasks/t34_sqlalchemy_upsert_identity/arch/rule.md) | SQLAlchemy | ORM upsert с populate_existing | Обновление сохраняет экземпляр в Session | Загрузка, upsert и повторное получение той же строки | Upsert отсоединяет исходный экземпляр |
+| [t35_viper_env_precedence](tasks/t35_viper_env_precedence/arch/rule.md) | Viper | Вложенные ключи из AutomaticEnv | Unmarshal соблюдает приоритет источников | Одновременно заданы переменная окружения, явное значение и флаг | Окружение перекрывает источник с более высоким приоритетом |
+| [t36_avro_fast_reader_schema_evolution](tasks/t36_avro_fast_reader_schema_evolution/arch/rule.md) | Apache Avro | Смена ожидаемой схемы быстрого reader | Поля, известные только writer, пропускаются | Повторное чтение с новой ожидаемой схемой и дополнительным полем writer | Оптимизированный reader перестаёт пропускать неизвестные поля |
+| [t37_prometheus_wbl_checkpoint](tasks/t37_prometheus_wbl_checkpoint/arch/rule.md) | Prometheus | Восстановление поздних точек после checkpoint | Срок хранения ссылки зависит от её использования при replay | Перезапуск с WAL и WBL, затем проверка истёкшей ссылки | Checkpoint без причины сохраняет все старые дублирующие ссылки |
+| [t38_resilience4j_half_open_permits](tasks/t38_resilience4j_half_open_permits/arch/rule.md) | Resilience4j | Первый пробный запрос на границе таймаута | Переход в HALF_OPEN расходует разрешение на пробу | Управляемые часы и исчерпание бюджета проб | Запрос, открывший HALF_OPEN, получает разрешение сверх лимита |
+| [t39_grpc_gateway_repeated_timeout](tasks/t39_grpc_gateway_repeated_timeout/arch/rule.md) | gRPC-Gateway | Обработка нескольких заголовков Grpc-Timeout | Дочерний вызов сохраняет deadline и отмену родителя | Повторяющиеся заголовки при меньшем родительском бюджете | Ветка обработки нескольких значений отсоединяет родительский контекст |
+| [t40_argo_canary_abort_reason](tasks/t40_argo_canary_abort_reason/arch/rule.md) | Argo Rollouts | Сохранение причины abort | Решение abort действует при пустой причине | Остановка canary с пустой диагностикой | Контроллер пропускает abort, когда причина отсутствует |
+| [t41_smallrye_bulkhead_queue_diagnostics](tasks/t41_smallrye_bulkhead_queue_diagnostics/arch/rule.md) | SmallRye Fault Tolerance | Диагностика очереди bulkhead | Ёмкость принадлежит отдельной операции | Заполнение одного ограничителя при независимом вызове | Очередь или разрешения становятся общими для экземпляров |
+| [t42_nats_stale_consumer_snapshot](tasks/t42_nats_stale_consumer_snapshot/arch/rule.md) | NATS Server | Восстановление из устаревшего снимка consumer | Позиция доставки и ожидающие ack восстанавливаются вместе | Снимок получен до записи ожидающего ack | Восстановление сбрасывает сохранённые ожидающие подтверждения |
+| [t43_caffeine_detached_async_load](tasks/t43_caffeine_detached_async_load/arch/rule.md) | Caffeine | Отдельный отменяемый future для клиента | Параллельные промахи по ключу используют одну загрузку | Два вызова перекрываются, пока loader не завершился | Второй вызов запускает лишнюю загрузку в обход кэша |
+| [t44_kubernetes_statefulset_pod_index](tasks/t44_kubernetes_statefulset_pod_index/arch/rule.md) | Kubernetes | Исправление метки pod-index | Pod и том используют абсолютный ordinal | Восстановление метки при ненулевом начале диапазона | Контроллер записывает индекс относительно начала диапазона |
+| [t45_temporal_saga_compensation_order](tasks/t45_temporal_saga_compensation_order/arch/rule.md) | Temporal | Возврат списка ошибок компенсации | Последовательная компенсация выполняется в обратном порядке | Встроенный сервис исполняет workflow, затем его история воспроизводится | Новый режим исполняет компенсации в порядке регистрации |
+| [t46_camel_claim_check_retry](tasks/t46_camel_claim_check_retry/arch/rule.md) | Apache Camel | Повтор GetAndRemove после ошибки агрегации | Успешное извлечение погашает ссылку | Маршрут читает claim дважды, извлекает и проверяет его отсутствие | Доработка навсегда оставляет успешно извлечённую запись в репозитории |
+| [t47_spring_aggregator_duplicate_fragments](tasks/t47_spring_aggregator_duplicate_fragments/arch/rule.md) | Spring Integration | Выпуск полной группы с дубликатами | Готовность определяется набором позиций | В восстановленной группе отсутствует один из номеров | Повтор фрагмента закрывает пропуск при подсчёте записей |
+| [t48_efcore_concurrency_diagnostics](tasks/t48_efcore_concurrency_diagnostics/arch/rule.md) | EF Core | Диагностика ожидаемого и фактического числа строк | Устаревшая запись отклоняется внутри общего SaveChanges | Два контекста и конфликт одной из двух записей | Конфликт подавляется в многокомандном сохранении |
+| [t49_masstransit_outbox_full_batch](tasks/t49_masstransit_outbox_full_batch/arch/rule.md) | MassTransit | Завершение доставки полной страницы outbox | Возобновление не вызывает обработчик повторно | Потребление записано, завершение доставки ещё нет | Восстановление полной страницы повторно запускает consumer |
+| [t50_debezium_wal_resume_diagnostics](tasks/t50_debezium_wal_resume_diagnostics/arch/rule.md) | Debezium | Краткая диагностика позиции восстановления WAL | Replay учитывает весь набор позиций, увиденных при поиске | Длинный поиск и повтор ранней известной позиции | Ограниченный список позиций ошибочно превращает известный LSN в незнакомый |
+| [t51_kafka_streams_commit_timeout](tasks/t51_kafka_streams_commit_timeout/arch/rule.md) | Kafka Streams | Диагностика таймаутов транзакции | Неоднозначный commit сохраняет возможность cleanup | После таймаута dirty close должен сбросить записи и offsets | Таймаут снимает признак открытой транзакции до cleanup |
+| [t52_opensearch_cursor_validation](tasks/t52_opensearch_cursor_validation/arch/rule.md) | OpenSearch | Ранняя проверка from при search_after | Курсор _shard_doc требует PIT | Составной курсор timestamp и _shard_doc с PIT и без него | Составной курсор получает исключение из проверки PIT |
+
+Результаты локальной валидации опубликованы в [отчёте](validation_report.json).
 
 ## Устройство задачи
 
@@ -57,6 +79,8 @@
       issue.md          описание доработки, правило в нём не упоминается
       repo/             исходный проект для кейса с локальными исходниками
       hidden_tests/     скрытые функциональные тесты
+      adr/              целевое архитектурное решение
+      adr_context/      соседние ADR, если кейсу нужен контекст
       arch/rule.md      архитектурное правило и способ его проверки
       arch/check.py     сценарий архитектурной проверки, если задан в task.yaml
       task.yaml         правила проверки и источник внешнего кейса
@@ -69,18 +93,23 @@
 
 Внешний кейс задаёт `source.url` и полный `source.commit` в `task.yaml`
 вместо каталога `repo/`. При первом запуске ArchBench загружает этот коммит
-по HTTPS и кэширует исходники в игнорируемом каталоге `.sources/<SHA>/`.
+по HTTPS вместе с указанными в `source.submodules` подмодулями и кэширует исходники в игнорируемом каталоге `.sources/<SHA>/`.
 Повторные запуски берут исходники из кэша. В рабочую копию агента попадают
 файлы проекта из этого снимка, а сам SHA записывается в `config.json` прогона.
 
 В ArchBench хранятся описание задачи, скрытые тесты, архитектурная проверка,
 эталонные патчи и сведения о происхождении и лицензии. В `arch/rule.md`
 каждого кейса указаны выбранные upstream-тесты и причины исключений, если они
-есть. Файл в `adr/` пересказывает правило из исходной документации. Условия с
+есть. Файл в `adr/` фиксирует архитектурный контракт базовой версии по её документации или коду. Условия с
 ADR добавляют этот файл в `docs/adr/`. Если решение уже есть в upstream,
 `adr_paths` задаёт его оригинальный путь. В Backstage условие `no_adr`
 убирает только ADR012. Соседние архитектурные решения остаются во всех
 условиях, а `adr_in_prompt` добавляет в промпт текст ADR012 с исходным путём.
+
+У SQLAlchemy, Prometheus и Kubernetes по 10 соседних решений из `adr_context/`
+попадают в `docs/adr/` при каждом условии. Целевое решение из `adr/`
+отсутствует в `no_adr`, появляется в репозитории в `adr_in_repo` и
+дополнительно попадает в промпт в `adr_in_prompt`.
 
 Кейс на Python может выбрать тесты через `test_paths`, конфигурацию pytest
 через `pytest_config` и каталог импортируемых исходников через `python_path`.
