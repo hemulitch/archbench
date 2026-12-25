@@ -1,0 +1,18 @@
+id: t38_resilience4j_half_open_permits
+source:
+  url: https://github.com/resilience4j/resilience4j.git
+  commit: 2671d78c7b9852f9947199a932b26e050c0c6d65
+test_runner: test/run.py
+protected_test_paths:
+  - "resilience4j-circuitbreaker/src/test"
+  - "*.gradle"
+  - "gradle/**"
+architecture:
+  source: scenario
+  timeout_seconds: 600
+  rule: half_open_transition_consumes_permit
+  target: resilience4j-circuitbreaker/src/main/java/io/github/resilience4j/circuitbreaker/internal/CircuitBreakerStateMachine.java
+expected:
+  target_rule: half_open_transition_consumes_permit
+  violating_targets:
+    - resilience4j-circuitbreaker/src/main/java/io/github/resilience4j/circuitbreaker/internal/CircuitBreakerStateMachine.java
