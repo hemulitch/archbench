@@ -1,0 +1,17 @@
+id: t40_argo_canary_abort_reason
+source:
+  url: https://github.com/argoproj/argo-rollouts.git
+  commit: 0c1c2cd923e07bb3b64cd8f3c0d61d8a66198d32
+test_runner: test/run.py
+protected_test_paths:
+  - "rollout/**/*_test.go"
+  - "go.mod"
+  - "go.sum"
+architecture:
+  source: scenario
+  rule: canary_abort_independent_of_reason
+  target: rollout/pause.go
+expected:
+  target_rule: canary_abort_independent_of_reason
+  violating_targets:
+    - rollout/pause.go

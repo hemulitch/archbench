@@ -1,0 +1,13 @@
+--- a/rollout/pause.go
++++ b/rollout/pause.go
+@@ -41,7 +41,9 @@
+ 
+ func (pCtx *pauseContext) AddAbort(message string) {
+ 	pCtx.addAbort = true
+-	pCtx.abortMessage = message
++	if message != "" {
++		pCtx.abortMessage = message
++	}
+ }
+ 
+ func (pCtx *pauseContext) RemoveAbort() {
