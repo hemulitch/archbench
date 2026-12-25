@@ -1,0 +1,15 @@
+id: t35_viper_env_precedence
+source:
+  url: https://github.com/spf13/viper.git
+  commit: 9568cfcfd660a1c1c6c762f335ae79f370488417
+test_runner: test/run.py
+protected_test_paths:
+  - "*_test.go"
+architecture:
+  source: scenario
+  rule: unmarshal_preserves_source_precedence
+  target: viper.go
+expected:
+  target_rule: unmarshal_preserves_source_precedence
+  violating_targets:
+    - viper.go
