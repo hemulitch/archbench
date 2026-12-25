@@ -1,0 +1,17 @@
+id: t52_opensearch_cursor_validation
+source:
+  url: https://github.com/opensearch-project/OpenSearch.git
+  commit: 91e2816fb5926e7cb1ce90920778b40d72926ea1
+test_runner: test/run.py
+test_timeout_seconds: 1200
+protected_test_paths:
+  - "server/src/test/**"
+architecture:
+  source: scenario
+  timeout_seconds: 1200
+  rule: require_pit_for_shard_local_sort_cursor
+  target: server/src/main/java/org/opensearch/action/search/SearchRequest.java
+expected:
+  target_rule: require_pit_for_shard_local_sort_cursor
+  violating_targets:
+    - server/src/main/java/org/opensearch/action/search/SearchRequest.java
