@@ -1,0 +1,16 @@
+id: t51_kafka_streams_commit_timeout
+source:
+  url: https://github.com/apache/kafka.git
+  commit: 36e4530bcd158751a6fdd88921b5177dda4a1ad3
+test_runner: test/run.py
+protected_test_paths:
+  - "streams/src/test/**"
+architecture:
+  source: scenario
+  timeout_seconds: 600
+  rule: preserve_ambiguous_transaction_for_cleanup
+  target: streams/src/main/java/org/apache/kafka/streams/processor/internals/StreamsProducer.java
+expected:
+  target_rule: preserve_ambiguous_transaction_for_cleanup
+  violating_targets:
+    - streams/src/main/java/org/apache/kafka/streams/processor/internals/StreamsProducer.java
