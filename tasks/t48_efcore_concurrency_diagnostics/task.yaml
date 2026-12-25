@@ -1,0 +1,19 @@
+id: t48_efcore_concurrency_diagnostics
+source:
+  url: https://github.com/dotnet/efcore.git
+  commit: 489d66cd0a20b7ed776a904051729e3b4d3cba13
+test_runner: test/run.py
+protected_test_paths:
+  - "test/EFCore.Sqlite.FunctionalTests/**"
+  - "eng/**"
+  - "**/*.csproj"
+  - "global.json"
+architecture:
+  source: scenario
+  timeout_seconds: 600
+  rule: concurrency_conflict_rejects_batch
+  target: src/EFCore.Relational/Update/AffectedCountModificationCommandBatch.cs
+expected:
+  target_rule: concurrency_conflict_rejects_batch
+  violating_targets:
+    - src/EFCore.Relational/Update/AffectedCountModificationCommandBatch.cs

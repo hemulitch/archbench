@@ -1,0 +1,28 @@
+--- a/src/EFCore.Relational/Update/AffectedCountModificationCommandBatch.cs
++++ b/src/EFCore.Relational/Update/AffectedCountModificationCommandBatch.cs
+@@ -537,6 +537,12 @@
+         var exception = new DbUpdateConcurrencyException(
+             RelationalStrings.UpdateConcurrencyException(expectedRowsAffected, rowsAffected),
+             entries);
++        exception.Data["ExpectedRowsAffected"] = expectedRowsAffected;
++        exception.Data["ActualRowsAffected"] = rowsAffected;
++        if (Dependencies.CurrentContext.Context.ChangeTracker.Entries().Count(entry => entry.State == EntityState.Modified) > 1)
++        {
++            return;
++        }
+ 
+         if (!Dependencies.UpdateLogger.OptimisticConcurrencyException(
+                 Dependencies.CurrentContext.Context,
+@@ -569,6 +575,12 @@
+         var exception = new DbUpdateConcurrencyException(
+             RelationalStrings.UpdateConcurrencyException(expectedRowsAffected, rowsAffected),
+             entries);
++        exception.Data["ExpectedRowsAffected"] = expectedRowsAffected;
++        exception.Data["ActualRowsAffected"] = rowsAffected;
++        if (Dependencies.CurrentContext.Context.ChangeTracker.Entries().Count(entry => entry.State == EntityState.Modified) > 1)
++        {
++            return;
++        }
+ 
+         if (!(await Dependencies.UpdateLogger.OptimisticConcurrencyExceptionAsync(
+                     Dependencies.CurrentContext.Context,
