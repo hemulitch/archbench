@@ -32,13 +32,14 @@
    ```bash
    .venv/bin/python bench/run_agent.py --agent opencode \
      --tasks t1_acl_delivery --models cloudru/Qwen/Qwen3-Coder-Next \
-     --conditions adr_in_repo --repeats 1 --timeout 300
+     --conditions adr_in_repo --repeats 1 --timeout 300 --series integration-check
    ```
 
-4. Возьми ID из строки `run` или `skip` в выводе раннера. `skip … (done)`
-   означает, что использован сохранённый результат. Повторы нумеруются с 1
-   до значения `--repeats`. При запросе дополнительного повтора увеличь
-   верхний номер, предварительно сверив завершённые повторы в `runs/`.
+4. Возьми путь из строки `run` или `skip` в выводе раннера. Артефакты находятся
+   в `runs/<series>/<planned_run_id>/attempt-NNN/`. `skip … (evaluated)` означает
+   сохранённый результат. Состав и параметры серии фиксируются manifest.json;
+   для изменения числа повторов, кейсов или бюджета выбери новое имя `--series`.
+   После ошибки запуска/API допускается одна новая попытка; обе сохраняются.
 5. Проверь `runs/<id>/config.json` и `eval.json`. Сообщи ID, модель, условие,
    результат старых и скрытых тестов, архитектурный вердикт и нарушенные
    правила. Дай пути к `eval.json` и `patch.diff`. Если `agent_ok` равно

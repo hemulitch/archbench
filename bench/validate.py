@@ -7,6 +7,7 @@
 Usage: python bench/validate.py [task_id ...]
 """
 import json
+import fnmatch
 import shutil
 import subprocess
 import sys
@@ -80,7 +81,7 @@ def run_pytest(workspace, task_dir, task, base):
 
     with tempfile.TemporaryDirectory() as tmp:
         report = Path(tmp) / "report.xml"
-        subprocess.run(
+        done = subprocess.run(
             [str(task_python(task)), "-m", "pytest", *args, "-q", "-p", "no:cacheprovider", f"--junitxml={report}",
              *paths],
             cwd=workspace,
@@ -89,11 +90,18 @@ def run_pytest(workspace, task_dir, task, base):
             timeout=600,
         )
         results = {}
-        if not report.exists():  # pytest died before writing a report
-            return results
+        if done.returncode not in (0, 1) or not report.exists():
+            raise RuntimeError(f"pytest failed (exit {done.returncode}):\n{done.stderr[-4000:]}\n{done.stdout[-4000:]}")
         for case in ET.parse(report).getroot().iter("testcase"):
             failed = any(child.tag in {"failure", "error"} for child in case)
-            results[f"{case.get('classname').split('.')[-1]}::{case.get('name')}"] = not failed
+            name = f"{case.get('classname', '').split('.')[-1]}::{case.get('name')}"
+            skipped = any(child.tag == "skipped" for child in case)
+            allowed = any(fnmatch.fnmatchcase(name, pattern) for pattern in task.get("allowed_test_skips", []))
+            if name in results:
+                raise ValueError(f"duplicate pytest test identifier: {name}")
+            results[name] = not failed and (not skipped or allowed)
+        if done.returncode and results and all(results.values()):
+            raise RuntimeError("pytest failed despite reporting no failed test cases")
         return results
 
 

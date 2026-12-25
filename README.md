@@ -95,6 +95,11 @@ ADR добавляют этот файл в `docs/adr/`. Если решение
 
 ## Запуск
 
+Доработка механизма прогонов и локальная демонстрация без моделей описаны в
+[run-lifecycle.md](docs/run-lifecycle.md). [Результаты локальной проверки](reports/local-validation/README.md).
+[Состав изменений и вопросы для ревью](docs/changes-reproducible-runs.md).
+Новые серии используют `--series <имя>`; это имя фиксирует состав и параметры серии.
+
     uv venv --python 3.12 .venv && uv pip install -p .venv -r requirements.lock
     npm install
     .venv/bin/python bench/validate.py               # матрица по всем задачам
