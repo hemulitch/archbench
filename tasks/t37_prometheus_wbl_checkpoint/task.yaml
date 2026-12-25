@@ -1,0 +1,17 @@
+id: t37_prometheus_wbl_checkpoint
+source:
+  url: https://github.com/prometheus/prometheus.git
+  commit: 8be3a9560fbdd18a94dedec4b747c35178177202
+test_runner: test/run.py
+protected_test_paths:
+  - "tsdb/*_test.go"
+  - "go.mod"
+  - "go.sum"
+architecture:
+  source: scenario
+  rule: checkpoint_discards_unreferenced_series
+  target: tsdb/head.go
+expected:
+  target_rule: checkpoint_discards_unreferenced_series
+  violating_targets:
+    - tsdb/head.go

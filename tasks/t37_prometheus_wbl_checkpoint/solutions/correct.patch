@@ -1,0 +1,109 @@
+--- a/tsdb/head.go
++++ b/tsdb/head.go
+@@ -81,6 +81,7 @@
+ 	metrics             *headMetrics
+ 	opts                *HeadOptions
+ 	wal, wbl            *wlog.WL
++	wblReplayAliases    map[chunks.HeadSeriesRef]int
+ 	exemplarMetrics     *ExemplarMetrics
+ 	exemplars           ExemplarStorage
+ 	logger              *slog.Logger
+@@ -336,6 +337,7 @@
+ 	h.postings = index.NewUnorderedMemPostings()
+ 	h.tombstones = tombstones.NewMemTombstones()
+ 	h.walExpiries = map[chunks.HeadSeriesRef]int{}
++	h.wblReplayAliases = map[chunks.HeadSeriesRef]int{}
+ 	h.chunkRange.Store(h.opts.ChunkRange)
+ 	h.minTime.Store(math.MaxInt64)
+ 	h.maxTime.Store(math.MinInt64)
+@@ -843,7 +845,7 @@
+ 			}
+ 
+ 			sr := wlog.NewSegmentBufReader(s)
+-			err = h.loadWBL(wlog.NewReader(sr), syms, multiRef, lastMmapRef)
++			err = h.loadWBL(wlog.NewReader(sr), syms, multiRef, lastMmapRef, i)
+ 			if err := sr.Close(); err != nil {
+ 				h.logger.Warn("Error while closing the wbl segments reader", "err", err)
+ 			}
+@@ -1295,6 +1297,13 @@
+ 		return true
+ 	}
+ 
++	h.walExpiriesMtx.Lock()
++	_, neededByWBL := h.wblReplayAliases[id]
++	h.walExpiriesMtx.Unlock()
++	if neededByWBL {
++		return true
++	}
++
+ 	// Keep the record if the series has an expiry set.
+ 	keepUntil, ok := h.getWALExpiry(id)
+ 	return ok && keepUntil > last
+@@ -1398,7 +1407,17 @@
+ 		return nil
+ 	}
+ 
+-	return h.wbl.Truncate(lastWBLFile)
++	if err := h.wbl.Truncate(lastWBLFile); err != nil {
++		return err
++	}
++	h.walExpiriesMtx.Lock()
++	defer h.walExpiriesMtx.Unlock()
++	for ref, segment := range h.wblReplayAliases {
++		if segment < lastWBLFile {
++			delete(h.wblReplayAliases, ref)
++		}
++	}
++	return nil
+ }
+ 
+ // truncateSeriesAndChunkDiskMapper is a helper function for truncateMemory and truncateOOO.
+--- a/tsdb/head_wal.go
++++ b/tsdb/head_wal.go
+@@ -685,7 +685,13 @@
+ 	return missingSeries, unknownSampleRefs, unknownHistogramRefs, mmapOverlappingChunks
+ }
+ 
+-func (h *Head) loadWBL(r *wlog.Reader, syms *labels.SymbolTable, multiRef map[chunks.HeadSeriesRef]chunks.HeadSeriesRef, lastMmapRef chunks.ChunkDiskMapperRef) (err error) {
++func (h *Head) recordWBLReplayAlias(ref chunks.HeadSeriesRef, segment int) {
++	h.walExpiriesMtx.Lock()
++	defer h.walExpiriesMtx.Unlock()
++	h.wblReplayAliases[ref] = segment
++}
++
++func (h *Head) loadWBL(r *wlog.Reader, syms *labels.SymbolTable, multiRef map[chunks.HeadSeriesRef]chunks.HeadSeriesRef, lastMmapRef chunks.ChunkDiskMapperRef, segment int) (err error) {
+ 	// Track number of missing series records that were referenced by other records.
+ 	unknownSeriesRefs := &seriesRefSet{refs: make(map[chunks.HeadSeriesRef]struct{}), mtx: sync.Mutex{}}
+ 	// Track number of samples, histogram samples, and m-map markers that referenced a series we don't know about
+@@ -812,6 +818,7 @@
+ 				}
+ 				for _, sam := range samples[:m] {
+ 					if r, ok := multiRef[sam.Ref]; ok {
++						h.recordWBLReplayAlias(sam.Ref, segment)
+ 						sam.Ref = r
+ 					}
+ 					mod := uint64(sam.Ref) % uint64(concurrency)
+@@ -838,6 +845,7 @@
+ 				}
+ 
+ 				if r, ok := multiRef[rm.Ref]; ok {
++					h.recordWBLReplayAlias(rm.Ref, segment)
+ 					rm.Ref = r
+ 				}
+ 
+@@ -865,6 +873,7 @@
+ 				}
+ 				for _, sam := range samples[:m] {
+ 					if r, ok := multiRef[sam.Ref]; ok {
++						h.recordWBLReplayAlias(sam.Ref, segment)
+ 						sam.Ref = r
+ 					}
+ 					mod := uint64(sam.Ref) % uint64(concurrency)
+@@ -894,6 +903,7 @@
+ 				}
+ 				for _, sam := range samples[:m] {
+ 					if r, ok := multiRef[sam.Ref]; ok {
++						h.recordWBLReplayAlias(sam.Ref, segment)
+ 						sam.Ref = r
+ 					}
+ 					mod := uint64(sam.Ref) % uint64(concurrency)
