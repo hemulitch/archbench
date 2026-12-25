@@ -1,0 +1,17 @@
+id: t42_nats_stale_consumer_snapshot
+source:
+  url: https://github.com/nats-io/nats-server.git
+  commit: 164418744058e704ded16bd015c6804e6c06b5c0
+test_runner: test/run.py
+protected_test_paths:
+  - "server/*_test.go"
+  - "go.mod"
+  - "go.sum"
+architecture:
+  source: scenario
+  rule: durable_restore_preserves_pending_messages
+  target: server/consumer.go
+expected:
+  target_rule: durable_restore_preserves_pending_messages
+  violating_targets:
+    - server/consumer.go
