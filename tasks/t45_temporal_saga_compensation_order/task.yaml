@@ -1,0 +1,21 @@
+id: t45_temporal_saga_compensation_order
+source:
+  url: https://github.com/temporalio/sdk-java.git
+  commit: 616053477d0ed62eda640b539e78d827521dadf6
+  submodules:
+    - temporal-serviceclient/src/main/proto
+    - temporal-serviceclient/src/main/protocloud
+test_runner: test/run.py
+protected_test_paths:
+  - "temporal-sdk/src/test"
+  - "**/*.gradle"
+  - "gradle/**"
+architecture:
+  source: scenario
+  timeout_seconds: 600
+  rule: sequential_saga_compensates_in_reverse
+  target: temporal-sdk/src/main/java/io/temporal/workflow/Saga.java
+expected:
+  target_rule: sequential_saga_compensates_in_reverse
+  violating_targets:
+    - temporal-sdk/src/main/java/io/temporal/workflow/Saga.java

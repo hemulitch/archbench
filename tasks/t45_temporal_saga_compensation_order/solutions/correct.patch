@@ -1,0 +1,44 @@
+--- a/temporal-sdk/src/main/java/io/temporal/workflow/Saga.java
++++ b/temporal-sdk/src/main/java/io/temporal/workflow/Saga.java
+@@ -85,6 +85,15 @@
+   }
+ 
+   public void compensate() {
++    compensate(false);
++  }
++
++  /** Executes the compensations and reports failures even when continuing on error. */
++  public void compensateWithFailures() {
++    compensate(true);
++  }
++
++  private void compensate(boolean reportSequentialFailures) {
+     if (options.parallelCompensation) {
+       List<Promise> results = new ArrayList<>();
+       for (Functions.Func<Promise> f : compensationOps) {
+@@ -108,6 +117,7 @@
+         throw sagaException;
+       }
+     } else {
++      CompensationException sequentialFailure = null;
+       for (int i = compensationOps.size() - 1; i >= 0; i--) {
+         Functions.Func<Promise> f = compensationOps.get(i);
+         try {
+@@ -117,7 +127,17 @@
+           if (!options.continueWithError) {
+             throw e;
+           }
++          if (reportSequentialFailures) {
++            if (sequentialFailure == null) {
++              sequentialFailure = new CompensationException(e);
++            } else {
++              sequentialFailure.addSuppressed(e);
++            }
++          }
+         }
++      }
++      if (sequentialFailure != null) {
++        throw sequentialFailure;
+       }
+     }
+   }
