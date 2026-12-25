@@ -1,0 +1,12 @@
+--- a/implementation/core/src/main/java/io/smallrye/faulttolerance/core/bulkhead/Bulkhead.java
++++ b/implementation/core/src/main/java/io/smallrye/faulttolerance/core/bulkhead/Bulkhead.java
+@@ -186,7 +186,8 @@
+             LOG.debugOrTrace(description + " invocation prevented by bulkhead",
+                     "Capacity semaphore not acquired, rejecting task from bulkhead");
+             ctx.fireEvent(BulkheadEvents.DecisionMade.REJECTED);
+-            return Future.ofError(new BulkheadException(description + " rejected from bulkhead"));
++            return Future.ofError(new BulkheadException(
++                    description + " rejected from bulkhead (queued=" + queue.size() + ")"));
+         }
+     }
+ 
