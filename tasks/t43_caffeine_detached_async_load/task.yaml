@@ -1,0 +1,18 @@
+id: t43_caffeine_detached_async_load
+source:
+  url: https://github.com/ben-manes/caffeine.git
+  commit: 93d845e58d8e7bf2dfc88a31c5a078bca5bf4dbf
+test_runner: test/run.py
+protected_test_paths:
+  - "caffeine/src/test"
+  - "**/*.gradle.kts"
+  - "gradle/**"
+architecture:
+  source: scenario
+  timeout_seconds: 600
+  rule: detached_requests_share_one_load
+  target: caffeine/src/main/java/com/github/benmanes/caffeine/cache/AsyncCache.java
+expected:
+  target_rule: detached_requests_share_one_load
+  violating_targets:
+    - caffeine/src/main/java/com/github/benmanes/caffeine/cache/AsyncCache.java
