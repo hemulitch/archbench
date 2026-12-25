@@ -1,0 +1,11 @@
+--- a/core/camel-core-processor/src/main/java/org/apache/camel/processor/ClaimCheckProcessor.java
++++ b/core/camel-core-processor/src/main/java/org/apache/camel/processor/ClaimCheckProcessor.java
+@@ -160,7 +160,7 @@
+     }
+ 
+     private void operationGetAndRemoveHandler(Exchange exchange, String claimKey, ClaimCheckRepository repo) {
+-        Exchange copy = repo.getAndRemove(claimKey);
++        Exchange copy = repo.get(claimKey);
+         LOG.debug("GetAndRemove: {} -> {}", claimKey, exchange);
+         if (copy != null) {
+             // prepare the exchanges for aggregation

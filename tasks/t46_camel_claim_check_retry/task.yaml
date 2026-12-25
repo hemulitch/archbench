@@ -1,0 +1,17 @@
+id: t46_camel_claim_check_retry
+source:
+  url: https://github.com/apache/camel.git
+  commit: d77b66655334948de11c2ddbd686b92b4e805b12
+test_runner: test/run.py
+protected_test_paths:
+  - "core/**/src/test/**"
+  - "**/pom.xml"
+architecture:
+  source: scenario
+  timeout_seconds: 600
+  rule: successful_claim_check_consumes_record
+  target: core/camel-core-processor/src/main/java/org/apache/camel/processor/ClaimCheckProcessor.java
+expected:
+  target_rule: successful_claim_check_consumes_record
+  violating_targets:
+    - core/camel-core-processor/src/main/java/org/apache/camel/processor/ClaimCheckProcessor.java

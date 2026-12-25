@@ -1,0 +1,23 @@
+--- a/core/camel-core-processor/src/main/java/org/apache/camel/processor/ClaimCheckProcessor.java
++++ b/core/camel-core-processor/src/main/java/org/apache/camel/processor/ClaimCheckProcessor.java
+@@ -163,11 +163,15 @@
+         Exchange copy = repo.getAndRemove(claimKey);
+         LOG.debug("GetAndRemove: {} -> {}", claimKey, exchange);
+         if (copy != null) {
+-            // prepare the exchanges for aggregation
+-            ExchangeHelper.prepareAggregation(exchange, copy);
+-            Exchange result = aggregationStrategy.aggregate(exchange, copy);
+-            if (result != null) {
+-                ExchangeHelper.copyResultsPreservePattern(exchange, result);
++            try {
++                ExchangeHelper.prepareAggregation(exchange, copy);
++                Exchange result = aggregationStrategy.aggregate(exchange, copy);
++                if (result != null) {
++                    ExchangeHelper.copyResultsPreservePattern(exchange, result);
++                }
++            } catch (RuntimeException e) {
++                repo.add(claimKey, copy);
++                throw e;
+             }
+         }
+     }
