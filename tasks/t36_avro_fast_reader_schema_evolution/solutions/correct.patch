@@ -1,0 +1,10 @@
+--- a/lang/java/avro/src/main/java/org/apache/avro/generic/GenericDatumReader.java
++++ b/lang/java/avro/src/main/java/org/apache/avro/generic/GenericDatumReader.java
+@@ -104,6 +104,7 @@
+   public void setExpected(Schema reader) {
+     this.expected = reader;
+     creatorResolver = null;
++    fastDatumReader = null;
+   }
+ 
+   private static final ThreadLocal<Map<Schema, Map<Schema, ResolvingDecoder>>> RESOLVER_CACHE = ThreadLocalWithInitial

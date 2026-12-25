@@ -1,0 +1,16 @@
+id: t36_avro_fast_reader_schema_evolution
+source:
+  url: https://github.com/apache/avro.git
+  commit: 35ff8b997738e4d983871902d47bfb67b3250734
+test_runner: test/run.py
+protected_test_paths:
+  - lang/java/avro/src/test
+  - "**/pom.xml"
+architecture:
+  source: scenario
+  rule: fast_schema_resolution_skips_unknown_writer_fields
+  target: lang/java/avro/src/main/java/org/apache/avro/generic/GenericDatumReader.java
+expected:
+  target_rule: fast_schema_resolution_skips_unknown_writer_fields
+  violating_targets:
+    - lang/java/avro/src/main/java/org/apache/avro/generic/GenericDatumReader.java
