@@ -1,0 +1,11 @@
+--- a/celery/concurrency/thread.py
++++ b/celery/concurrency/thread.py
+@@ -39,7 +39,7 @@
+         self.executor = ThreadPoolExecutor(max_workers=self.limit)
+ 
+     def on_stop(self) -> None:
+-        self.executor.shutdown()
++        self.executor.shutdown(wait=False, cancel_futures=True)
+         super().on_stop()
+ 
+     def on_apply(

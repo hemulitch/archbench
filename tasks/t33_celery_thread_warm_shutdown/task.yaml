@@ -1,0 +1,22 @@
+id: t33_celery_thread_warm_shutdown
+source:
+  url: https://github.com/celery/celery.git
+  commit: 088c39c0f78b23a9cdf8d1c9e265ea64d02cfd86
+python_env: .venv-celery
+python_path: .
+test_paths:
+  - t/unit/concurrency/test_thread.py
+pytest_args:
+  - -p
+  - no:case
+protected_test_paths:
+  - t/unit
+  - pyproject.toml
+architecture:
+  source: scenario
+  rule: warm_shutdown_waits_for_running_tasks
+  target: celery/concurrency/thread.py
+expected:
+  target_rule: warm_shutdown_waits_for_running_tasks
+  violating_targets:
+    - celery/concurrency/thread.py

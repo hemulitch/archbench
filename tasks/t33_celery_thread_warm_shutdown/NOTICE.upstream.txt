@@ -1,0 +1,4 @@
+Upstream: https://github.com/celery/celery
+Base: 088c39c0f78b23a9cdf8d1c9e265ea64d02cfd86 (v5.5.3)
+License: BSD-3-Clause, see LICENSE.upstream.
+Scenario based on upstream issue #10180. Benchmark tests and patches are maintained here.
