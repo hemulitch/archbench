@@ -1,0 +1,30 @@
+--- a/runtime/context.go
++++ b/runtime/context.go
+@@ -156,15 +156,19 @@
+ 		timeout = *mux.defaultContextTimeout
+ 	}
+ 	hasTimeout := timeout != 0
+-	if tm := req.Header.Get(metadataGrpcTimeout); tm != "" {
+-		var err error
+-		timeout, err = timeoutDecode(tm)
++	timeouts := req.Header.Values(metadataGrpcTimeout)
++	if len(timeouts) == 1 && timeouts[0] == "" {
++		timeouts = nil
++	}
++	for i, value := range timeouts {
++		decoded, err := timeoutDecode(value)
+ 		if err != nil {
+-			return nil, nil, status.Errorf(codes.InvalidArgument, "invalid grpc-timeout: %s", tm)
+-		}
+-		// A zero Grpc-Timeout, such as the "0n" gRPC clients send for a
+-		// deadline that has already passed, means the call has no time left,
+-		// not that it has no deadline.
++			return nil, nil, status.Errorf(codes.InvalidArgument, "invalid grpc-timeout: %s", value)
++		}
++		if i == 0 || decoded < timeout {
++			timeout = decoded
++		}
++		// A zero Grpc-Timeout means the caller's deadline already passed.
+ 		hasTimeout = true
+ 	}
+ 	// Each forwarded header contributes a key and a value, and the two X-Forwarded-* pairs the

@@ -1,0 +1,17 @@
+id: t39_grpc_gateway_repeated_timeout
+source:
+  url: https://github.com/grpc-ecosystem/grpc-gateway.git
+  commit: e05eac690da9d864c84ddbd5c013a0af770865ad
+test_runner: test/run.py
+protected_test_paths:
+  - "runtime/*_test.go"
+  - "go.mod"
+  - "go.sum"
+architecture:
+  source: scenario
+  rule: transport_timeout_preserves_parent_deadline
+  target: runtime/context.go
+expected:
+  target_rule: transport_timeout_preserves_parent_deadline
+  violating_targets:
+    - runtime/context.go
