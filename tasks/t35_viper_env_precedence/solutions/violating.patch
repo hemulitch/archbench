@@ -1,0 +1,76 @@
+--- a/viper.go
++++ b/viper.go
+@@ -934,7 +934,7 @@
+ func (v *Viper) Unmarshal(rawVal any, opts ...DecoderConfigOption) error {
+ 	keys := v.AllKeys()
+ 
+-	if v.experimentalBindStruct {
++	if v.bindStructKeys(rawVal) {
+ 		// TODO: make this optional?
+ 		structKeys, err := v.decodeStructKeys(rawVal, opts...)
+ 		if err != nil {
+@@ -945,7 +945,17 @@
+ 	}
+ 
+ 	// TODO: struct keys should be enough?
+-	return decode(v.getSettings(keys), v.defaultDecoderConfig(rawVal, opts...))
++	return decode(v.getUnmarshalSettings(keys), v.defaultDecoderConfig(rawVal, opts...))
++}
++
++// bindStructKeys limits automatic discovery to structure destinations.
++func (v *Viper) bindStructKeys(dst any) bool {
++	if v.experimentalBindStruct {
++		return true
++	}
++	targetType := reflect.TypeOf(dst)
++	return v.automaticEnvApplied && targetType != nil &&
++		targetType.Kind() == reflect.Pointer && targetType.Elem().Kind() == reflect.Struct
+ }
+ 
+ func (v *Viper) decodeStructKeys(input any, opts ...DecoderConfigOption) ([]string, error) {
+@@ -1037,7 +1047,7 @@
+ 
+ 	keys := v.AllKeys()
+ 
+-	if v.experimentalBindStruct {
++	if v.bindStructKeys(rawVal) {
+ 		// TODO: make this optional?
+ 		structKeys, err := v.decodeStructKeys(rawVal, opts...)
+ 		if err != nil {
+@@ -1048,7 +1058,7 @@
+ 	}
+ 
+ 	// TODO: struct keys should be enough?
+-	return decode(v.getSettings(keys), config)
++	return decode(v.getUnmarshalSettings(keys), config)
+ }
+ 
+ // BindPFlags binds a full flag set to the configuration, using each flag's long
+@@ -1934,10 +1944,26 @@
+ }
+ 
+ func (v *Viper) getSettings(keys []string) map[string]any {
++	return v.getSettingsWith(keys, v.Get)
++}
++
++func (v *Viper) getUnmarshalSettings(keys []string) map[string]any {
++	return v.getSettingsWith(keys, func(key string) any {
++		if v.automaticEnvApplied && !v.experimentalBindStruct {
++			envKey := strings.Join(append(v.parents, key), ".")
++			if value, ok := v.getEnv(v.mergeWithEnvPrefix(envKey)); ok {
++				return value
++			}
++		}
++		return v.Get(key)
++	})
++}
++
++func (v *Viper) getSettingsWith(keys []string, lookup func(string) any) map[string]any {
+ 	m := map[string]any{}
+ 	// start from the list of keys, and construct the map one value at a time
+ 	for _, k := range keys {
+-		value := v.Get(k)
++		value := lookup(k)
+ 		if value == nil {
+ 			// should not happen, since AllKeys() returns only keys holding a value,
+ 			// check just in case anything changes

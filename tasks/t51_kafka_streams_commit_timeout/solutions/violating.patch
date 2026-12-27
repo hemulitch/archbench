@@ -1,0 +1,23 @@
+--- a/streams/src/main/java/org/apache/kafka/streams/processor/internals/StreamsProducer.java
++++ b/streams/src/main/java/org/apache/kafka/streams/processor/internals/StreamsProducer.java
+@@ -253,8 +253,7 @@
+                 error
+             );
+         } catch (final TimeoutException timeoutException) {
+-            // re-throw to trigger `task.timeout.ms`
+-            throw timeoutException;
++            throw new TimeoutException(formatException("Timed out sending offsets to a transaction"), timeoutException);
+         } catch (final KafkaException error) {
+             throw new StreamsException(
+                 formatException("Error encountered trying to add offsets to a transaction"),
+@@ -271,8 +270,8 @@
+                 error
+             );
+         } catch (final TimeoutException timeoutException) {
+-            // re-throw to trigger `task.timeout.ms`
+-            throw timeoutException;
++            transactionInFlight = false;
++            throw new TimeoutException(formatException("Timed out committing a transaction"), timeoutException);
+         } catch (final KafkaException error) {
+             throw new StreamsException(
+                 formatException("Error encountered trying to commit a transaction"),

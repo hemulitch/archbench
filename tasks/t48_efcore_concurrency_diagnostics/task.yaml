@@ -1,0 +1,27 @@
+id: t48_efcore_concurrency_diagnostics
+case_design:
+  language: "C#"
+  origin: benchmark_scenario
+  violating_patch: checker_control
+source:
+  url: https://github.com/dotnet/efcore.git
+  commit: 489d66cd0a20b7ed776a904051729e3b4d3cba13
+test_runner: test/run.py
+native_tool: dotnet
+native_test_counts:
+  Delete_works_for_in_memory_database: 2
+  ExposesExpectedAndActualRows: 2
+  StaleWriteRollsBackOtherChangesInSameSave: 2
+protected_test_paths:
+  - "test/EFCore.Sqlite.FunctionalTests/**"
+  - "eng/**"
+  - "**/*.csproj"
+  - "global.json"
+architecture:
+  source: scenario
+  rule: concurrency_conflict_rejects_batch
+  target: src/EFCore.Relational/Update/AffectedCountModificationCommandBatch.cs
+expected:
+  target_rule: concurrency_conflict_rejects_batch
+  violating_targets:
+    - src/EFCore.Relational/Update/AffectedCountModificationCommandBatch.cs

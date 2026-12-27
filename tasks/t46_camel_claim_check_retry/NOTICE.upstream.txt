@@ -1,0 +1,9 @@
+Upstream: https://github.com/apache/camel.git
+Base: d77b66655334948de11c2ddbd686b92b4e805b12
+See LICENSE.upstream for the upstream license.
+
+Apache Camel
+Copyright 2007-2025 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).

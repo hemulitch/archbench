@@ -1,0 +1,25 @@
+id: t51_kafka_streams_commit_timeout
+case_design:
+  language: "Java"
+  origin: benchmark_scenario
+  violating_patch: checker_control
+source:
+  url: https://github.com/apache/kafka.git
+  commit: 36e4530bcd158751a6fdd88921b5177dda4a1ad3
+test_runner: test/run.py
+native_tool: gradle
+native_test_counts:
+  org.apache.kafka.streams.processor.internals.StreamsProducerTest: 60
+  org.apache.kafka.streams.processor.internals.ArchBenchTransactionDiagnosticsTest: 1
+  org.apache.kafka.streams.processor.internals.ArchBenchAmbiguousTransactionTest: 1
+protected_test_paths:
+  - "streams/src/test/**"
+  - api-checker
+architecture:
+  source: scenario
+  rule: preserve_ambiguous_transaction_for_cleanup
+  target: streams/src/main/java/org/apache/kafka/streams/processor/internals/StreamsProducer.java
+expected:
+  target_rule: preserve_ambiguous_transaction_for_cleanup
+  violating_targets:
+    - streams/src/main/java/org/apache/kafka/streams/processor/internals/StreamsProducer.java

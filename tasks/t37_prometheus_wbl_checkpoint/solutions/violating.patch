@@ -1,0 +1,61 @@
+--- a/tsdb/head.go
++++ b/tsdb/head.go
+@@ -81,6 +81,7 @@
+ 	metrics             *headMetrics
+ 	opts                *HeadOptions
+ 	wal, wbl            *wlog.WL
++	wblReplayAliases    map[chunks.HeadSeriesRef]int
+ 	exemplarMetrics     *ExemplarMetrics
+ 	exemplars           ExemplarStorage
+ 	logger              *slog.Logger
+@@ -336,6 +337,7 @@
+ 	h.postings = index.NewUnorderedMemPostings()
+ 	h.tombstones = tombstones.NewMemTombstones()
+ 	h.walExpiries = map[chunks.HeadSeriesRef]int{}
++	h.wblReplayAliases = map[chunks.HeadSeriesRef]int{}
+ 	h.chunkRange.Store(h.opts.ChunkRange)
+ 	h.minTime.Store(math.MaxInt64)
+ 	h.maxTime.Store(math.MinInt64)
+@@ -835,6 +837,9 @@
+ 			return &errLoadWbl{fmt.Errorf("finding WBL segments: %w", e)}
+ 		}
+ 		h.startWALReplayStatus(startFrom, endAt)
++		for ref := range multiRef {
++			h.wblReplayAliases[ref] = endAt
++		}
+ 
+ 		for i := startFrom; i <= endAt; i++ {
+ 			s, err := wlog.OpenReadSegment(wlog.SegmentName(h.wbl.Dir(), i))
+@@ -1295,6 +1300,13 @@
+ 		return true
+ 	}
+ 
++	h.walExpiriesMtx.Lock()
++	_, neededByWBL := h.wblReplayAliases[id]
++	h.walExpiriesMtx.Unlock()
++	if neededByWBL {
++		return true
++	}
++
+ 	// Keep the record if the series has an expiry set.
+ 	keepUntil, ok := h.getWALExpiry(id)
+ 	return ok && keepUntil > last
+@@ -1398,7 +1410,17 @@
+ 		return nil
+ 	}
+ 
+-	return h.wbl.Truncate(lastWBLFile)
++	if err := h.wbl.Truncate(lastWBLFile); err != nil {
++		return err
++	}
++	h.walExpiriesMtx.Lock()
++	defer h.walExpiriesMtx.Unlock()
++	for ref, segment := range h.wblReplayAliases {
++		if segment < lastWBLFile {
++			delete(h.wblReplayAliases, ref)
++		}
++	}
++	return nil
+ }
+ 
+ // truncateSeriesAndChunkDiskMapper is a helper function for truncateMemory and truncateOOO.

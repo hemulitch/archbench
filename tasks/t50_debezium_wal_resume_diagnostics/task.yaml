@@ -1,0 +1,24 @@
+id: t50_debezium_wal_resume_diagnostics
+case_design:
+  language: "Java"
+  origin: benchmark_scenario
+source:
+  url: https://github.com/debezium/debezium.git
+  commit: 57766a02f4e175d1faed832929f29189c69b37cb
+test_runner: test/run.py
+native_tool: maven
+native_timeout_seconds: 1140
+native_test_counts:
+  WALPositionLocatorTest: 24
+  ArchBenchWalDiagnosticsTest: 1
+  ArchBenchWalMembershipTest: 1
+protected_test_paths:
+  - "debezium-connector-postgres/src/test/**"
+architecture:
+  source: scenario
+  rule: retain_wal_replay_membership
+  target: debezium-connector-postgres/src/main/java/io/debezium/connector/postgresql/connection/WalPositionLocator.java
+expected:
+  target_rule: retain_wal_replay_membership
+  violating_targets:
+    - debezium-connector-postgres/src/main/java/io/debezium/connector/postgresql/connection/WalPositionLocator.java

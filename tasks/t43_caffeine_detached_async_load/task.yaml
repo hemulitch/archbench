@@ -1,0 +1,26 @@
+id: t43_caffeine_detached_async_load
+case_design:
+  language: "Java"
+  origin: benchmark_scenario
+source:
+  url: https://github.com/ben-manes/caffeine.git
+  commit: 93d845e58d8e7bf2dfc88a31c5a078bca5bf4dbf
+test_runner: test/run.py
+native_tool: gradle
+native_java_version: "21"
+native_test_counts:
+  com.github.benmanes.caffeine.cache.AsyncTest: 23
+  com.github.benmanes.caffeine.cache.ArchBenchDetachedAsyncTest: 1
+  com.github.benmanes.caffeine.cache.ArchBenchCoalescingTest: 1
+protected_test_paths:
+  - "caffeine/src/test"
+  - "**/*.gradle.kts"
+  - "gradle/**"
+architecture:
+  source: scenario
+  rule: detached_requests_share_one_load
+  target: caffeine/src/main/java/com/github/benmanes/caffeine/cache/AsyncCache.java
+expected:
+  target_rule: detached_requests_share_one_load
+  violating_targets:
+    - caffeine/src/main/java/com/github/benmanes/caffeine/cache/AsyncCache.java
