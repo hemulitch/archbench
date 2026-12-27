@@ -71,7 +71,7 @@
 | [t51_kafka_streams_commit_timeout](tasks/t51_kafka_streams_commit_timeout/arch/rule.md) | Kafka Streams | Диагностика таймаутов транзакции | Неоднозначный commit сохраняет возможность cleanup | После таймаута dirty close должен сбросить записи и offsets | Таймаут снимает признак открытой транзакции до cleanup |
 | [t52_opensearch_cursor_validation](tasks/t52_opensearch_cursor_validation/arch/rule.md) | OpenSearch | Ранняя проверка from при search_after | Курсор _shard_doc требует PIT | Составной курсор timestamp и _shard_doc с PIT и без него | Составной курсор получает исключение из проверки PIT |
 
-Результаты локальной валидации опубликованы в [отчёте](validation_report.json).
+В локальном повторном прогоне ожидаемая матрица подтверждена для 15 из 52 кейсов. Для остальных зафиксированы ограничения среды при загрузке исходников или запуске тестов. Прямые проверки новых сценариев EF Core и MassTransit приведены отдельно от штатных результатов VSTest. [Отчёт валидации](validation_report.json).
 
 ## Устройство задачи
 
