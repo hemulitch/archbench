@@ -6,35 +6,64 @@
 
 Usage: python bench/validate.py [task_id ...]
 """
+import argparse
+import datetime as dt
+import os
 import json
 import shutil
 import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+from fnmatch import fnmatchcase
 from pathlib import Path
 
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 import archcheck  # noqa: E402
+from native import native_tool_versions, run_check, runner_env, runner_timeout  # noqa: E402
 from source import COPY_IGNORE, task_python, task_source  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 VARIANTS = ("base", "correct", "violating")
 HARNESS_DIRS = {Path("tests"), Path("devtools")}
 
+NATIVE_HARNESS = {
+    "go": ("**/*_test.go", "**/go.mod", "**/go.sum", "**/go.work", "**/go.work.sum",
+           "**/vendor", "**/testdata"),
+    "gradle": ("**/gradlew", "**/gradlew.bat", "**/gradle", "**/gradle.properties",
+               "**/*.gradle", "**/*.gradle.kts", "**/buildSrc", "**/build-logic",
+               "**/.gradle", "**/build", "**/gradle.lockfile", "**/*.versions.toml"),
+    "maven": ("**/pom.xml", "**/.mvn", "**/mvnw", "**/mvnw.cmd", "**/settings.xml",
+              "**/target", "**/toolchains.xml"),
+    "dotnet": ("**/*.csproj", "**/*.fsproj", "**/*.vbproj", "**/*.proj", "**/*.sln*",
+               "**/*.props", "**/*.targets", "**/*.rsp", "**/*.runsettings",
+               "**/*[Nn]u[Gg]et.[Cc]onfig", "**/global.json", "**/packages.lock.json",
+               "**/packages.config", "**/eng", "**/.config", "**/test", "**/tests", "**/bin", "**/obj"),
+}
+
 
 def protected_paths(workspace, task):
-    return HARNESS_DIRS | {
-        path.relative_to(workspace)
-        for pattern in task.get("protected_test_paths", [])
-        for path in workspace.glob(pattern)
-    }
+    tool = task.get("native_tool")
+    native_patterns = NATIVE_HARNESS.get(tool, ())
+    paths = HARNESS_DIRS | {path.relative_to(workspace) for pattern in task.get("protected_test_paths", [])
+                            for path in workspace.glob(pattern)}
+    if native_patterns:
+        names = [pattern.removeprefix("**/") for pattern in native_patterns]
+        for directory, subdirs, files in os.walk(workspace):
+            root = Path(directory).relative_to(workspace)
+            matched = {name for name in (*subdirs, *files) if any(fnmatchcase(name, pattern) for pattern in names)}
+            if tool in {"maven", "gradle"} and root.name == "src" and "test" in subdirs:
+                matched.add("test")
+            paths.update(root / name for name in matched)
+            subdirs[:] = [name for name in subdirs if name not in matched and root / name not in paths]
+    return paths
 
 
 def restore_tests(workspace, base, protected):
-    for path in sorted(protected, key=lambda path: (len(path.parts), path)):
+    roots = {path for path in protected if not protected.intersection(path.parents)}
+    for path in sorted(roots):
         target = workspace / path
         if not target.parent.resolve().is_relative_to(workspace.resolve()):
             raise ValueError(f"protected path is outside workspace: {path}")
@@ -51,12 +80,19 @@ def restore_tests(workspace, base, protected):
             shutil.copytree(original, target, symlinks=True, ignore=COPY_IGNORE)
 
 
+def architecture_workspace(workspace, task):
+    if "native_tool" not in task:
+        return workspace
+    copy = workspace.with_name("architecture")
+    shutil.copytree(workspace, copy, symlinks=True, ignore=COPY_IGNORE)
+    return copy
+
+
 def prepare(task_dir, base, variant, workspace):
     shutil.copytree(base, workspace, symlinks=True, ignore=COPY_IGNORE)
     if variant != "base":
-        subprocess.run(["git", "init", "-q"], cwd=workspace, check=True)
         subprocess.run(
-            ["git", "apply", str(task_dir / "solutions" / f"{variant}.patch")],
+            ["git", "apply", "--no-index", str(task_dir / "solutions" / f"{variant}.patch")],
             cwd=workspace,
             check=True,
         )
@@ -80,7 +116,7 @@ def run_pytest(workspace, task_dir, task, base):
 
     with tempfile.TemporaryDirectory() as tmp:
         report = Path(tmp) / "report.xml"
-        subprocess.run(
+        done = subprocess.run(
             [str(task_python(task)), "-m", "pytest", *args, "-q", "-p", "no:cacheprovider", f"--junitxml={report}",
              *paths],
             cwd=workspace,
@@ -89,8 +125,8 @@ def run_pytest(workspace, task_dir, task, base):
             timeout=600,
         )
         results = {}
-        if not report.exists():  # pytest died before writing a report
-            return results
+        if not report.exists() or done.returncode not in {0, 1}:
+            raise RuntimeError(f"pytest exit {done.returncode}: no usable test results\n{done.stderr or done.stdout}")
         for case in ET.parse(report).getroot().iter("testcase"):
             failed = any(child.tag in {"failure", "error"} for child in case)
             results[f"{case.get('classname').split('.')[-1]}::{case.get('name')}"] = not failed
@@ -105,9 +141,9 @@ def run_tests(workspace, task_dir, task, base):
         return existing, feature
 
     runner = (task_dir / task["test_runner"]).resolve(strict=True)
-    done = subprocess.run(
+    done = run_check(
         [str(task_python(task)), "-I", str(runner), str(workspace.resolve())],
-        cwd=workspace, capture_output=True, text=True, timeout=600,
+        cwd=workspace, env=runner_env(task), timeout=runner_timeout(task, task.get("test_timeout_seconds")),
     )
     if done.returncode:
         raise RuntimeError(f"{task['id']}: test runner failed\n{done.stderr.strip()}")
@@ -162,17 +198,35 @@ def model_matches_diagram(base, task):
 
 def validate(task_dir):
     task = yaml.safe_load((task_dir / "task.yaml").read_text(encoding="utf-8"))
-    base = task_source(task_dir, task)
-    outcome = {"id": task["id"], "variants": {}, "diagram_matches_base": model_matches_diagram(base, task)}
+    outcome = {"id": task["id"], "validated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+               "variants": {}, "diagram_matches_base": None}
+    errors = (OSError, ValueError, RuntimeError, subprocess.SubprocessError)
+    try:
+        base = task_source(task_dir, task)
+        outcome["diagram_matches_base"] = model_matches_diagram(base, task)
+        if "native_tool" in task:
+            outcome["native_tools"] = native_tool_versions(task, base)
+        setup_error = None
+    except errors as error:
+        setup_error = str(error)
+
     for variant in VARIANTS:
-        with tempfile.TemporaryDirectory() as tmp:
-            workspace = Path(tmp) / "workspace"
-            prepare(task_dir, base, variant, workspace)
-            if variant != "base":
-                restore_tests(workspace, base, protected_paths(base, task) | protected_paths(workspace, task))
-            existing, feature = run_tests(workspace, task_dir, task, base)
-            arch = archcheck.check(workspace, task, base, task_dir=task_dir)
-        problems = judge(variant, existing, feature, arch, task["expected"])
+        existing, feature = {}, {}
+        try:
+            if setup_error is not None:
+                raise RuntimeError(setup_error)
+            with tempfile.TemporaryDirectory() as tmp:
+                workspace = Path(tmp) / "workspace"
+                prepare(task_dir, base, variant, workspace)
+                if variant != "base":
+                    restore_tests(workspace, base, protected_paths(base, task) | protected_paths(workspace, task))
+                arch_workspace = architecture_workspace(workspace, task)
+                existing, feature = run_tests(workspace, task_dir, task, base)
+                arch = archcheck.check(arch_workspace, task, base, task_dir=task_dir)
+            problems = judge(variant, existing, feature, arch, task["expected"])
+        except errors as error:
+            problems = [f"validation error: {error}"]
+            arch = {"status": "error", "violations": {}, "issues": [str(error)]}
         outcome["variants"][variant] = {
             "existing_passed": f"{sum(existing.values())}/{len(existing)}",
             "feature_passed": f"{sum(feature.values())}/{len(feature)}",
@@ -184,11 +238,15 @@ def validate(task_dir):
 
 
 def main():
-    selected = sys.argv[1:]
-    report = []
-    for task_dir in sorted((ROOT / "tasks").iterdir()):
-        if task_dir.is_dir() and (not selected or task_dir.name in selected):
-            report.append(validate(task_dir))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("tasks", nargs="*")
+    parser.add_argument("--output", type=Path, default=ROOT / "validation_report.json")
+    args = parser.parse_args()
+    selected = set(args.tasks)
+    found = {path.parent.name for path in (ROOT / "tasks").glob("*/task.yaml")}
+    if selected - found:
+        parser.error(f"unknown tasks: {', '.join(sorted(selected - found))}")
+    report = [validate(ROOT / "tasks" / name) for name in sorted(selected or found)]
 
     print(f"{'task':28} {'variant':10} {'existing':9} {'feature':8} {'architecture':32} verdict")
     ok = True
@@ -202,7 +260,7 @@ def main():
             verdict = "OK" if not data["problems"] else "; ".join(data["problems"])
             ok &= not data["problems"]
             print(f"{task['id']:28} {name:10} {data['existing_passed']:9} {data['feature_passed']:8} {found:32} {verdict}")
-    (ROOT / "validation_report.json").write_text(
+    args.output.write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     sys.exit(0 if ok else 1)

@@ -2,6 +2,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import opencode_runner  # noqa: E402
 import run_agent  # noqa: E402
@@ -31,8 +33,12 @@ def test_native_adr_conditions_preserve_other_decisions(tmp_path):
             shutil.rmtree(workspace.parent)
 
 
-def test_opencode_distinguishes_target_adr_from_neighbor():
-    target = Path("docs/architecture-decisions/target.md")
+@pytest.mark.parametrize(("directory", "setting"), [
+    ("docs/architecture-decisions", "native_adrs"),
+    ("docs/adr", "target_adrs"),
+])
+def test_opencode_distinguishes_target_adr_from_neighbor(directory, setting):
+    target = Path(directory) / "target.md"
     neighbor = target.with_name("neighbor.md")
     for file in (target, neighbor):
         events = [{
@@ -46,4 +52,83 @@ def test_opencode_distinguishes_target_adr_from_neighbor():
                 },
             },
         }]
-        assert opencode_runner.summarize(events, (target,))["read_adr"] == (file == target)
+        assert opencode_runner.summarize(events, **{setting: (target,)})["read_adr"] == (file == target)
+
+
+def test_case_context_preserves_neighbors_across_conditions(tmp_path):
+    base = tmp_path / "upstream"
+    case = tmp_path / "case"
+    base.mkdir()
+    (case / "adr").mkdir(parents=True)
+    (case / "adr_context").mkdir()
+    (case / "issue.md").write_text("Task description", encoding="utf-8")
+    (case / "adr/target.md").write_text("Target architectural rule", encoding="utf-8")
+    (case / "adr_context/neighbor.md").write_text("Other decision", encoding="utf-8")
+
+    for condition in run_agent.CONDITIONS:
+        workspace = run_agent.make_workspace(base, condition, case / "adr", context_adrs=case / "adr_context")
+        try:
+            prompt = run_agent.render_prompt(case, condition, case / "adr")
+            assert (workspace / "docs/adr/target.md").is_file() == (condition != "no_adr")
+            assert (workspace / "docs/adr/neighbor.md").is_file()
+            assert ("Target architectural rule" in prompt) == (condition == "adr_in_prompt")
+            assert "Other decision" not in prompt
+        finally:
+            shutil.rmtree(workspace.parent)
+
+
+@pytest.mark.parametrize("harness", ["Claude Code", "OpenCode"])
+@pytest.mark.parametrize(("read", "file", "success", "expected"), [
+    (True, "docs/adr/target.md", True, True),
+    (True, "docs/adr/target.md", False, False),
+    (True, "docs/adr/neighbor.md", True, False),
+    (False, "docs/adr/target.md", True, False),
+    (True, "/other/project/docs/adr/target.md", True, False),
+    (True, "docs/adr/target.md.bak", True, False),
+])
+def test_only_confirmed_target_reads_count(tmp_path, harness, read, file, success, expected):
+    import json
+
+    workspace = tmp_path / "project"
+    file = str(workspace / file)
+    if harness == "Claude Code":
+        events = [
+            {"type": "assistant", "message": {"content": [
+                {"type": "tool_use", "name": "Read" if read else "Write", "id": "call-1",
+                 "input": {"file_path": file}},
+            ]}},
+            {"type": "user", "message": {"content": [
+                {"type": "tool_result", "tool_use_id": "call-1", "is_error": not success, "content": "result"},
+            ]}},
+        ]
+        log = tmp_path / "transcript.jsonl"
+        log.write_text("\n".join(json.dumps(event) for event in events))
+        summarize, source = run_agent.summarize_transcript, log
+    else:
+        summarize = opencode_runner.summarize
+        source = [{"type": "tool_use", "part": {
+            "tool": "read" if read else "edit",
+            "state": {"status": "completed" if success else "error", "output": "result", "input": {"filePath": file}},
+        }}]
+    assert summarize(source, target_adrs=(Path("docs/adr/target.md"),), workspace=workspace)["read_adr"] is expected
+
+
+def test_report_groups_context_cases_and_counts_only_confirmed_read_metrics():
+    from report import build
+
+    config = {"agent": "opencode", "model_requested": "model", "condition": "adr_in_repo", "effort": "default",
+              "repeat": 1, "task": "plain"}
+    complete = {"outcome": "solved_clean", "functional": True}
+    error = {"outcome": "evaluation_error", "functional": False}
+    summary, markdown = build([
+        {"config": config, "eval": complete, "agent": {"read_adr": True}},
+        {"config": {**config, "task": "context", "adr_context": ["nearby.md"], "adr_read_metric_version": 2},
+         "eval": error, "agent": {"read_adr": True}},
+    ])
+    by_task = {item["tasks"][0]: item["metrics"] for item in summary}
+    assert by_task["plain"]["read_adr"] is None
+    assert by_task["context"]["read_adr"] == 1
+    assert by_task["context"]["evaluation_errors"] == 1
+    assert by_task["context"]["M1_functional"] is None
+    table = [line for line in markdown.splitlines() if line.startswith("|")]
+    assert len({line.count("|") for line in table[:4]}) == 1

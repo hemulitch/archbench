@@ -13,7 +13,8 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
 import extract  # noqa: E402
-from source import task_python, task_source  # noqa: E402
+from native import run_check, runner_env, runner_timeout  # noqa: E402
+from source import COPY_IGNORE, task_python, task_source  # noqa: E402
 
 BENCH = Path(__file__).resolve().parent
 
@@ -23,9 +24,9 @@ def run_aact(payload):
         input_path = Path(tmp) / "input.json"
         input_path.write_text(json.dumps(payload), encoding="utf-8")
         local = BENCH.parent / "node_modules" / ".bin" / "tsx"
-        tsx = str(local) if local.exists() else shutil.which("tsx") or "tsx"
+        launcher = ["node", "--import", "tsx"] if local.exists() else [shutil.which("tsx") or "tsx"]
         done = subprocess.run(
-            [tsx, str(BENCH / "aact_runner.ts"), str(input_path)],
+            [*launcher, str(BENCH / "aact_runner.ts"), str(input_path)],
             capture_output=True,
             text=True,
             timeout=120,
@@ -55,16 +56,12 @@ def check_scenario(workspace, task, base_root, task_dir):
         if task_dir is None:
             task_dir = Path(base_root).parent
         scenario = (task_dir / "arch" / "check.py").resolve(strict=True)
-        done = subprocess.run(
+        done = run_check(
             [str(task_python(task)), "-I", str(scenario), str(workspace.resolve())],
-            cwd=workspace,
-            capture_output=True,
-            text=True,
-            timeout=60,
+            cwd=workspace, env=runner_env(task), timeout=runner_timeout(task, arch.get("timeout_seconds"), 60),
         )
         if done.returncode:
-            detail = done.stderr.strip().splitlines()
-            raise RuntimeError(detail[-1] if detail else f"exit code {done.returncode}")
+            raise RuntimeError(done.stderr.strip() or f"exit code {done.returncode}")
         messages = json.loads(done.stdout)
         if not isinstance(messages, list) or any(
             not isinstance(message, str) or not message.strip() for message in messages
@@ -120,7 +117,17 @@ def main():
     task_path = Path(sys.argv[2])
     task = yaml.safe_load(task_path.read_text(encoding="utf-8"))
     base = task_source(task_path.parent, task)
-    result = check(sys.argv[1], task, base, task_dir=task_path.parent)
+    workspace = Path(sys.argv[1])
+    if "native_tool" in task:
+        from validate import protected_paths, restore_tests
+
+        with tempfile.TemporaryDirectory() as tmp:
+            candidate = Path(tmp) / "workspace"
+            shutil.copytree(workspace, candidate, symlinks=True, ignore=COPY_IGNORE)
+            restore_tests(candidate, base, protected_paths(base, task) | protected_paths(candidate, task))
+            result = check(candidate, task, base, task_dir=task_path.parent)
+    else:
+        result = check(workspace, task, base, task_dir=task_path.parent)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     sys.exit({"pass": 0, "violation": 1, "error": 2}[result["status"]])
 

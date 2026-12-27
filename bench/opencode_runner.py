@@ -2,6 +2,8 @@
 
 import json
 
+from adr_reads import record_read
+
 
 VERSION = "1.2.27"
 CLOUDRU_API_KEY = "CLOUDRU_API_KEY"
@@ -80,7 +82,7 @@ def environment(env, state_dir, config=CONFIG):
     }
 
 
-def summarize(events, native_adrs=()):
+def summarize(events, native_adrs=(), *, target_adrs=None, workspace=None):
     summary = {"tool_calls": {}, "read_adr": False, "read_diagram": False}
     steps = 0
     usage = {"input": 0, "output": 0, "reasoning": 0, "cache_read": 0, "cache_write": 0}
@@ -95,12 +97,8 @@ def summarize(events, native_adrs=()):
             name, state = part["tool"], part["state"]
             summary["tool_calls"][name] = summary["tool_calls"].get(name, 0) + 1
             if name == "read" and state.get("status") == "completed" and state.get("output"):
-                path = state.get("input", {}).get("filePath", "")
-                summary["read_adr"] |= (
-                    ("docs/adr/" in path and path.endswith(".md"))
-                    or any(path == adr.as_posix() or path.endswith("/" + adr.as_posix()) for adr in native_adrs)
-                )
-                summary["read_diagram"] |= path.rsplit("/", 1)[-1] == "architecture.puml"
+                record_read(summary, state.get("input", {}).get("filePath"),
+                            native_adrs, target_adrs, workspace)
         elif kind == "step_finish":
             steps += 1
             summary["stop_reason"] = part.get("reason")
