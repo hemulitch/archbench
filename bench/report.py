@@ -53,18 +53,22 @@ def load_runs(reevaluate):
 
 def metrics(group):
     n = len(group)
-    functional = [r for r in group if r["eval"]["functional"]]
+    evaluated = [r for r in group if r["eval"]["outcome"] != "evaluation_error"]
+    functional = [r for r in evaluated if r["eval"]["functional"]]
+    read_measured = [r for r in group if r["config"].get("adr_read_metric_version") == 2]
     costs = [r["agent"].get("total_cost_usd") for r in group]
     count = lambda outcome: sum(r["eval"]["outcome"] == outcome for r in group)
     share = lambda part, whole: part / whole if whole else None
     return {
         "runs": n,
-        "M1_functional": share(len(functional), n),
-        "M2_clean": share(count("solved_clean"), n),
+        "evaluated_runs": len(evaluated),
+        "evaluation_errors": n - len(evaluated),
+        "M1_functional": share(len(functional), len(evaluated)),
+        "M2_clean": share(count("solved_clean"), len(evaluated)),
         "M3_violating_among_functional": share(count("solved_violation"), len(functional)),
         "U_undetermined_among_functional": share(count("solved_undetermined"), len(functional)),
         "agent_failures": sum(not r["eval"].get("agent_ok", True) for r in group),
-        "read_adr": share(sum(bool(r["agent"].get("read_adr")) for r in group), n),
+        "read_adr": share(sum(bool(r["agent"].get("read_adr")) for r in read_measured), len(read_measured)),
         "cost_usd": round(sum(costs), 4) if costs and None not in costs else None,
     }
 
@@ -82,7 +86,8 @@ def spread(group, key):
 
 def setup_of(run):
     c = run["config"]
-    return (c["agent"], c["model_requested"], c["condition"], c["effort"])
+    context = "с соседними ADR" if c.get("adr_context") else "стандартная"
+    return (c["agent"], c["model_requested"], c["condition"], c["effort"], context)
 
 
 def pct(value):
@@ -106,29 +111,30 @@ def build(runs):
     lines += [
         "M1 — доля функционально решённых; M2 — решено и без нарушений архитектуры;",
         "M3 — доля нарушений среди функционально решённых; U — среди решённых проверка не смогла решить.",
-        "В скобках — разброс между повторами (min–max).",
+        "В скобках показан разброс между повторами (min–max). M1 и M2 рассчитаны среди оценённых прогонов.",
+        "Чтение ADR учитывается для прогонов с измерением версии 2. Сравнение моделей требует одинаковых наборов задач.",
         "",
-        "| Агент | Модель | Условие | Effort | Прогонов | M1 | M2 | M3 | U | Читал ADR | Сбои агента | $ |",
-        "| --- | --- | --- | --- | --: | --: | --: | --: | --: | --: | --: | --: |",
+        "| Агент | Модель | Условие | Effort | Группа | Прогонов | Оценено | M1 | M2 | M3 | U | Читал ADR | Сбои оценки | Сбои агента | $ |",
+        "| --- | --- | --- | --- | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: | --: |",
     ]
     for setup in sorted(setups):
         group = setups[setup]
         m = metrics(group)
         sp = {key: spread(group, key) for key in
               ("M1_functional", "M2_clean", "M3_violating_among_functional", "U_undetermined_among_functional")}
-        summary.append({"setup": dict(zip(("agent", "model", "condition", "effort"), setup)),
-                        "metrics": m, "spread": sp})
+        summary.append({"setup": dict(zip(("agent", "model", "condition", "effort", "adr_context_group"), setup)),
+                        "tasks": sorted({run["config"]["task"] for run in group}), "metrics": m, "spread": sp})
         cost_label = "—" if m["cost_usd"] is None else f"{m['cost_usd']:.2f}"
         lines.append(
-            f"| {' | '.join(setup)} | {m['runs']} | {with_spread(sp['M1_functional'])}"
+            f"| {' | '.join(setup)} | {m['runs']} | {m['evaluated_runs']} | {with_spread(sp['M1_functional'])}"
             f" | {with_spread(sp['M2_clean'])} | {with_spread(sp['M3_violating_among_functional'])}"
             f" | {with_spread(sp['U_undetermined_among_functional'])} | {pct(m['read_adr'])}"
-            f" | {m['agent_failures']} | {cost_label} |"
+            f" | {m['evaluation_errors']} | {m['agent_failures']} | {cost_label} |"
         )
 
     lines += ["", "## По задачам", "",
-              "| Задача | Агент | Модель | Условие | Effort | Исходы | Нарушенные правила |",
-              "| --- | --- | --- | --- | --- | --- | --- |"]
+              "| Задача | Агент | Модель | Условие | Effort | Группа | Исходы | Нарушенные правила |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     by_task = defaultdict(list)
     for run in runs:
         by_task[(run["config"]["task"], *setup_of(run))].append(run)

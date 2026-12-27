@@ -1,0 +1,8 @@
+// Force the selected tests to execute and emit individual XML results.
+allprojects {
+    tasks.withType(Test).configureEach {
+        outputs.upToDateWhen { false }
+        outputs.doNotCacheIf("ArchBench requires a fresh test run") { true }
+        reports.junitXml.required.set(true)
+    }
+}
