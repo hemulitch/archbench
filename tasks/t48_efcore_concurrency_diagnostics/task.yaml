@@ -8,6 +8,7 @@ source:
   commit: 489d66cd0a20b7ed776a904051729e3b4d3cba13
 test_runner: test/run.py
 native_tool: dotnet
+native_dotnet_version: "8"
 native_test_counts:
   Delete_works_for_in_memory_database: 2
   ExposesExpectedAndActualRows: 2

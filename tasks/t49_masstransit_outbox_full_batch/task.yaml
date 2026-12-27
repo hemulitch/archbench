@@ -7,6 +7,7 @@ source:
   commit: 855cf1752c94ca9498e0c45ce8d09fdc9e957dd6
 test_runner: test/run.py
 native_tool: dotnet
+native_dotnet_version: "10"
 native_test_counts:
   When_multiple_deliveries_of_the_same_message_occur: 1
   CompletesOnlyWhenTheLastPageFitsTheLimit: 1

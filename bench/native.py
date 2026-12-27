@@ -20,8 +20,19 @@ class TestRunError(RuntimeError):
 
 def runner_env(task):
     env = dict(os.environ)
-    if "native_java_version" in task:
-        env.setdefault("JAVA_VERSION", task["native_java_version"])
+    if task.get("native_tool") in {"maven", "gradle"}:
+        version = str(task.get("native_java_version", "21"))
+        if "native_java_version" in task:
+            env.setdefault("JAVA_VERSION", version)
+        home = env.get(f"ARCHBENCH_JAVA_{version}_HOME")
+        if home:
+            env["JAVA_HOME"] = home
+            env["PATH"] = str(Path(home) / "bin") + os.pathsep + env.get("PATH", "")
+    if task.get("native_tool") == "dotnet" and "native_dotnet_version" in task:
+        home = env.get(f"ARCHBENCH_DOTNET_{task['native_dotnet_version']}_ROOT")
+        if home:
+            env["DOTNET_ROOT"] = home
+            env["PATH"] = home + os.pathsep + env.get("PATH", "")
     return {
         **env,
         "ARCHBENCH_NATIVE_TIMEOUT": str(task.get("native_timeout_seconds", NATIVE_TIMEOUT)),
@@ -71,10 +82,10 @@ def gradle_launcher(workspace):
     return executable(override, workspace) if override else str(workspace / "gradlew")
 
 
-def run_native(command, workspace, timeout=None):
+def run_native(command, workspace, timeout=None, env=None):
     timeout = int(os.environ.get("ARCHBENCH_NATIVE_TIMEOUT", NATIVE_TIMEOUT)) if timeout is None else timeout
     try:
-        return subprocess.run(command, cwd=workspace, capture_output=True, text=True, timeout=timeout)
+        return subprocess.run(command, cwd=workspace, capture_output=True, text=True, timeout=timeout, env=env)
     except subprocess.TimeoutExpired as error:
         output = [part.decode(errors="replace") if isinstance(part, bytes) else part or ""
                   for part in (error.stdout, error.stderr)]
@@ -127,7 +138,7 @@ def native_tool_versions(task, base):
 
     def version(command):
         try:
-            result = run_native(command, base, timeout=30)
+            result = run_native(command, base, timeout=30, env=runner_env(task))
         except TestRunError as error:
             return {"executable": command[0], "error": str(error)}
         output = "\n".join(part.strip() for part in (result.stdout, result.stderr) if part.strip())
@@ -145,9 +156,11 @@ def native_tool_versions(task, base):
     if tool == "go":
         return {**settings, "go": lookup("go", ["version"]), "go_toolchain": os.environ.get("GOTOOLCHAIN")}
     if tool == "dotnet":
-        return {**settings, "dotnet": lookup("dotnet", ["--version"]), "dotnet_root": os.environ.get("DOTNET_ROOT")}
+        dotnet_root = runner_env(task).get("DOTNET_ROOT")
+        command = str(Path(dotnet_root) / "dotnet") if dotnet_root else "dotnet"
+        return {**settings, "dotnet": lookup(command, ["--version"]), "dotnet_root": dotnet_root}
 
-    java_home = os.environ.get("JAVA_HOME")
+    java_home = runner_env(task).get("JAVA_HOME")
     settings["jdk"] = lookup(str(Path(java_home) / "bin/java") if java_home else "java", ["-version"])
     settings["java_home"] = java_home
     settings["java_version_override"] = runner_env(task).get("JAVA_VERSION")
