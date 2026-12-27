@@ -112,3 +112,23 @@ def test_gradle_requires_a_fresh_report(tmp_path, monkeypatch):
     monkeypatch.setattr(gradle_probe, "run_native", no_tests)
     with pytest.raises(NativeTestError, match="missing pkg.Sample"):
         gradle_probe.run_gradle_tests(tmp_path, "server", ("pkg.Sample",))
+
+
+def test_focused_maven_invocation_disables_surefire_retries(tmp_path, monkeypatch):
+    import maven_probe
+
+    monkeypatch.setenv("ARCHBENCH_EXPECTED_TEST_COUNTS", '{"Example": 1}')
+    monkeypatch.setattr(maven_probe, "executable", lambda name, workspace: "/tools/mvn")
+
+    def run(command, workspace, timeout):
+        assert "-Dsurefire.rerunFailingTestsCount=0" in command
+        reports = workspace / "module/target/surefire-reports"
+        reports.mkdir(parents=True)
+        (reports / "TEST-pkg.Example.xml").write_text(
+            '<testsuite><testcase classname="pkg.Example" name="one">'
+            '<failure type="org.opentest4j.AssertionFailedError"/></testcase></testsuite>'
+        )
+        return completed(1)
+
+    monkeypatch.setattr(maven_probe, "run_native", run)
+    assert maven_probe.run_maven_tests(tmp_path, "module", ("Example",)) == {"pkg.Example::one": False}
