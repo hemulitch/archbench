@@ -1,18 +1,27 @@
 package org.apache.camel.processor;
 
+import java.util.List;
+
 import org.apache.camel.ContextTestSupport;
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.model.ClaimCheckOperation;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 class ArchBenchClaimLifecycleTest extends ContextTestSupport {
     @Test
     void onlySuccessfulRemovalConsumesAClaim() throws Exception {
-        getMockEndpoint("mock:peek").expectedBodiesReceived("saved", "saved");
-        getMockEndpoint("mock:removed").expectedBodiesReceived("saved");
-        getMockEndpoint("mock:after").expectedBodiesReceived("missing");
         template.sendBody("direct:start", "saved");
-        assertMockEndpointsSatisfied();
+        assertEquals(List.of("saved", "saved"), bodies("mock:peek"));
+        assertEquals(List.of("saved"), bodies("mock:removed"));
+        assertEquals(List.of("missing"), bodies("mock:after"));
+    }
+
+    private List<String> bodies(String uri) {
+        return getMockEndpoint(uri).getExchanges().stream()
+                .map(exchange -> exchange.getMessage().getBody(String.class))
+                .toList();
     }
 
     @Override
