@@ -1,0 +1,24 @@
+--- a/caffeine/src/main/java/com/github/benmanes/caffeine/cache/AsyncCache.java
++++ b/caffeine/src/main/java/com/github/benmanes/caffeine/cache/AsyncCache.java
+@@ -100,6 +100,21 @@
+       K key,
+       BiFunction<? super K, ? super Executor, ? extends CompletableFuture<? extends V>>
+           mappingFunction);
++
++  /**
++   * Returns a copy of the asynchronous cache lookup that may be cancelled independently.
++   *
++   * @param key the key whose associated value is to be returned
++   * @param mappingFunction the function to asynchronously compute a value
++   * @return the caller's future for the looked-up value
++   */
++  default CompletableFuture<V> getDetached(
++      K key,
++      BiFunction<? super K, ? super Executor, ? extends CompletableFuture<? extends V>>
++          mappingFunction) {
++    var candidate = mappingFunction.apply(key, (Executor) Runnable::run);
++    return get(key, (k, executor) -> candidate).copy();
++  }
+ 
+   /**
+    * Returns the future of a map of the values associated with the {@code keys}, creating or

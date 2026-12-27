@@ -1,0 +1,1 @@
+Make Kafka Streams exactly-once transaction timeouts easier to diagnose. When the producer times out sending offsets or committing, surface which phase failed. Preserve the TimeoutException type and expose the underlying producer exception as its cause. Successful commit and dirty-task cleanup must still follow the existing producer lifecycle.

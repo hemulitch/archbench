@@ -1,0 +1,44 @@
+--- a/debezium-connector-postgres/src/main/java/io/debezium/connector/postgresql/connection/WalPositionLocator.java
++++ b/debezium-connector-postgres/src/main/java/io/debezium/connector/postgresql/connection/WalPositionLocator.java
+@@ -7,6 +7,7 @@
+ 
+ import java.util.EnumSet;
+ import java.util.HashSet;
++import java.util.LinkedHashSet;
+ import java.util.Optional;
+ import java.util.Set;
+ 
+@@ -55,7 +56,7 @@
+     private boolean passMessages = true;
+     private Lsn startStreamingLsn = null;
+     private boolean storeLsnAfterLastEventStoredLsn = false;
+-    private Set<Lsn> lsnSeen = new HashSet<>(1_000);
++    private Set<Lsn> lsnSeen = new LinkedHashSet<>(256);
+     private long currentLsnEventCount = 0;
+     private long startStreamingEventsToSkip = 0;
+     private boolean skipProcessedLogicalMessage = false;
+@@ -95,6 +96,11 @@
+         LOGGER.trace("Processing LSN '{}', operation '{}' during WAL position search", currentLsn, message.getOperation());
+ 
+         lsnSeen.add(currentLsn);
++        if (lsnSeen.size() > 256) {
++            var oldest = lsnSeen.iterator();
++            oldest.next();
++            oldest.remove();
++        }
+ 
+         if (firstLsnReceived == null) {
+             firstLsnReceived = currentLsn;
+@@ -277,9 +283,10 @@
+         }
+         if (lsn.isValid() && !lsnSeen.contains(lsn)) {
+             throw new DebeziumException(String.format(
+-                    "Message with LSN '%s' not present among LSNs seen in the location phase '%s'. This is unexpected and can lead to an infinite loop or a data loss.",
++                    "Message with LSN '%s' not present among LSNs seen in the location phase (restart LSN '%s', seen count: %d). This is unexpected and can lead to an infinite loop or a data loss.",
+                     lsn,
+-                    lsnSeen));
++                    startStreamingLsn,
++                    lsnSeen.size()));
+         }
+         LOGGER.debug("Message with LSN '{}' filtered", lsn);
+         return true;

@@ -1,0 +1,26 @@
+id: t52_opensearch_cursor_validation
+case_design:
+  language: "Java"
+  origin: benchmark_scenario
+source:
+  url: https://github.com/opensearch-project/OpenSearch.git
+  commit: 91e2816fb5926e7cb1ce90920778b40d72926ea1
+test_runner: test/run.py
+native_tool: gradle
+native_timeout_seconds: 1140
+native_test_counts:
+  org.opensearch.action.search.SearchRequestTests: 18
+  org.opensearch.action.search.ArchBenchCursorOffsetTests: 1
+  org.opensearch.action.search.ArchBenchCursorSnapshotTests: 1
+protected_test_paths:
+  - "server/src/test/**"
+  - build-tools
+  - doc-tools
+architecture:
+  source: scenario
+  rule: require_pit_for_shard_local_sort_cursor
+  target: server/src/main/java/org/opensearch/action/search/SearchRequest.java
+expected:
+  target_rule: require_pit_for_shard_local_sort_cursor
+  violating_targets:
+    - server/src/main/java/org/opensearch/action/search/SearchRequest.java

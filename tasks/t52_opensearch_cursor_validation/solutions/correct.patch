@@ -1,0 +1,14 @@
+--- a/server/src/main/java/org/opensearch/action/search/SearchRequest.java
++++ b/server/src/main/java/org/opensearch/action/search/SearchRequest.java
+@@ -377,6 +377,11 @@
+             if (scroll) {
+                 validationException = addValidationError("using [point in time] is not allowed in a scroll context", validationException);
+             }
++        }
++
++        final boolean hasSearchAfter = source != null && source.searchAfter() != null && source.searchAfter().length > 0;
++        if (hasSearchAfter && source.from() > 0) {
++            validationException = addValidationError("using [from] is not allowed with [search_after]", validationException);
+         }
+ 
+         // _shard_doc validation

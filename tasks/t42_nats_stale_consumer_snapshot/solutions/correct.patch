@@ -1,0 +1,16 @@
+--- a/server/consumer.go
++++ b/server/consumer.go
+@@ -3612,10 +3612,9 @@
+ 	if err == nil {
+ 		o.applyState(state)
+ 	} else if err == ErrStoreOldUpdate {
+-		// Our store already has a newer state, which is normal during recovery
+-		// when the consumer was loaded from disk before the meta snapshot state
+-		// was applied.
+-		return nil
++		// Our store already has a newer snapshot. Synchronize the in-memory
++		// consumer with that persisted state.
++		return o.readStoredState()
+ 	}
+ 	return err
+ }

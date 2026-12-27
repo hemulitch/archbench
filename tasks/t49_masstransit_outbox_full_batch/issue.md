@@ -1,0 +1,1 @@
+When a recovered outbox returns exactly the configured number of messages, successful delivery of that batch should complete the delivery phase without an extra empty read. The store can return one more message as a continuation marker. Keep delivery resumable when that marker is present, and keep persisting the existing delivery checkpoints.

@@ -1,0 +1,11 @@
+--- a/resilience4j-circuitbreaker/src/main/java/io/github/resilience4j/circuitbreaker/internal/CircuitBreakerStateMachine.java
++++ b/resilience4j-circuitbreaker/src/main/java/io/github/resilience4j/circuitbreaker/internal/CircuitBreakerStateMachine.java
+@@ -739,7 +739,7 @@
+         @Override
+         public boolean tryAcquirePermission() {
+             // Thread-safe
+-            if (clock.instant().isAfter(retryAfterWaitDuration)) {
++            if (!clock.instant().isBefore(retryAfterWaitDuration)) {
+                 toHalfOpenState();
+                 // Check if the call is allowed to run in HALF_OPEN state after state transition
+                 // super.tryAcquirePermission() doesn't work right that's why the code is copied

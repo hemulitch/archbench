@@ -1,0 +1,1 @@
+Reject a continuation request that combines a nonempty search_after cursor and a positive from offset during SearchRequest validation. Today the error is discovered only during shard search. The default from value and an explicit zero must both work with search_after. Preserve the other request-validation checks.

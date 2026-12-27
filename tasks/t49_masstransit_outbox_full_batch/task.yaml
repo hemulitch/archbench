@@ -1,0 +1,23 @@
+id: t49_masstransit_outbox_full_batch
+case_design:
+  language: "C#"
+  origin: benchmark_scenario
+source:
+  url: https://github.com/MassTransit/MassTransit.git
+  commit: 855cf1752c94ca9498e0c45ce8d09fdc9e957dd6
+test_runner: test/run.py
+native_tool: dotnet
+native_test_counts:
+  When_multiple_deliveries_of_the_same_message_occur: 1
+  CompletesOnlyWhenTheLastPageFitsTheLimit: 1
+  ResumingAConsumedInputNeverRunsItsConsumerAgain: 1
+protected_test_paths:
+  - "tests/MassTransit.Tests/**"
+architecture:
+  source: scenario
+  rule: never_reenter_consumed_message
+  target: src/MassTransit/Middleware/OutboxMessagePipe.cs
+expected:
+  target_rule: never_reenter_consumed_message
+  violating_targets:
+    - src/MassTransit/Middleware/OutboxMessagePipe.cs

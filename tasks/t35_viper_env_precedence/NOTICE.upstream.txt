@@ -1,0 +1,4 @@
+Upstream: https://github.com/spf13/viper
+Base: 9568cfcfd660a1c1c6c762f335ae79f370488417 (v1.20.1)
+License: MIT, see LICENSE.upstream.
+Scenario based on GitHub issue #761.

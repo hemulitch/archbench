@@ -1,0 +1,22 @@
+--- a/server/consumer.go
++++ b/server/consumer.go
+@@ -3612,9 +3612,16 @@
+ 	if err == nil {
+ 		o.applyState(state)
+ 	} else if err == ErrStoreOldUpdate {
+-		// Our store already has a newer state, which is normal during recovery
+-		// when the consumer was loaded from disk before the meta snapshot state
+-		// was applied.
++		// Recover the persisted position and use the incoming assignments for pending deliveries.
++		persisted, readErr := o.store.State()
++		if readErr != nil {
++			return readErr
++		}
++		if persisted != nil {
++			recovered := *persisted
++			recovered.Pending = state.Pending
++			o.applyState(&recovered)
++		}
+ 		return nil
+ 	}
+ 	return err

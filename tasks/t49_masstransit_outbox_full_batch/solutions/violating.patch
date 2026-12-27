@@ -1,0 +1,26 @@
+--- a/src/MassTransit/Middleware/OutboxMessagePipe.cs
++++ b/src/MassTransit/Middleware/OutboxMessagePipe.cs
+@@ -79,7 +79,7 @@
+             _next.Probe(scope);
+         }
+ 
+-        async Task DeliverOutboxMessages(OutboxConsumeContext context)
++        async Task DeliverOutboxMessages(OutboxConsumeContext<TMessage> context)
+         {
+             List<OutboxMessageContext> messages = await context.LoadOutboxMessages().ConfigureAwait(false);
+ 
+@@ -139,8 +139,13 @@
+                 }
+             }
+ 
+-            if (messageIndex == messages.Count && messages.Count < messageLimit)
++            if (messageIndex == messages.Count && messages.Count <= messageLimit)
++            {
++                if (messages.Count == messageLimit)
++                    await _next.Send(context).ConfigureAwait(false);
++
+                 await context.SetDelivered().ConfigureAwait(false);
++            }
+         }
+     }
+ }
