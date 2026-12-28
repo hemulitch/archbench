@@ -7,6 +7,7 @@ source:
   commit: 57110e69a935c587df9c0d67541857faea2645c3
 test_runner: test/run.py
 native_tool: gradle
+native_java_version: "17"
 native_test_counts:
   org.springframework.integration.aggregator.SequenceSizeReleaseStrategyTests: 7
   org.springframework.integration.aggregator.ArchBenchDuplicateFragmentsTests: 1

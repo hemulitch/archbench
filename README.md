@@ -148,6 +148,24 @@ Maven, Gradle или .NET. Она восстанавливает, в частн�
 Gradle использует закреплённый upstream wrapper или выбранный на хосте
 `ARCHBENCH_GRADLE`.
 
+## Запуск через Docker (рекомендуемый способ для всех 52 кейсов)
+
+Требуется Docker Engine или Docker Desktop с Compose v2 и доступ к публичным
+репозиториям исходников, образов и пакетов. Устанавливать Python, Node.js, Go,
+Rust, JDK, Maven и .NET на хост не нужно.
+
+```bash
+bash docker/build.sh                   # образ с инструментами и Python/JS-зависимостями
+docker compose run --rm bench prepare  # upstream-снимки и обязательные кэши Go/Rust/Astropy
+docker compose run --rm bench selftest # тесты самого бенчмарка
+docker compose run --rm bench validate # все 52 кейса, три варианта каждого
+```
+
+Или одной командой: `bash docker/bootstrap.sh --validate`.
+
+См. [подробности Docker-окружения](docs/docker.md): повторные запуски, артефакты,
+запуск отдельных кейсов, модели через OpenCode и ограничения воспроизводимости.
+
 ## Запуск
 
     uv venv --python 3.12 .venv && uv pip install -p .venv -r requirements.lock

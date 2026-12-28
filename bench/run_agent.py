@@ -37,7 +37,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from adr_reads import record_read  # noqa: E402
 import evaluate  # noqa: E402
 import opencode_runner  # noqa: E402
-from native import native_tool_versions  # noqa: E402
+from native import native_tool_versions, toolchain_env  # noqa: E402
 from source import COPY_IGNORE, task_python, task_source  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,8 +87,10 @@ def claude_command(model, effort, max_budget_usd):
     ]
 
 
-def agent_env(venv_bin=VENV_BIN):
-    env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_CODE_")}
+def agent_env(venv_bin=VENV_BIN, task=None):
+    parent = toolchain_env(task) if task is not None else os.environ
+    private = {"ARCHBENCH_EXPECTED_TEST_COUNTS", "ARCHBENCH_NATIVE_TIMEOUT"}
+    env = {k: v for k, v in parent.items() if not k.startswith("CLAUDE_CODE_") and k not in private}
     env["PATH"] = f"{venv_bin}{os.pathsep}{env.get('PATH', '')}"
     env["VIRTUAL_ENV"] = str(venv_bin.parent)
     env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
@@ -219,8 +221,11 @@ def tree_hash(directory):
     directory = Path(directory)
     paths = []
     for root, dirs, names in os.walk(directory):
-        dirs[:] = [name for name in dirs if name not in {"node_modules", "__pycache__", ".pytest_cache"}]
-        paths.extend(Path(root) / name for name in names)
+        relative = Path(root).relative_to(directory)
+        dirs[:] = [name for name in dirs
+                   if name not in {"node_modules", "__pycache__", ".pytest_cache", ".venv", ".gocache"}
+                   and (relative / name).as_posix() not in {"test/deps", "test/target"}]
+        paths.extend(Path(root) / name for name in names if name != ".DS_Store")
     digest = hashlib.sha256()
     for path in sorted(paths):
         if path.is_file():
@@ -232,7 +237,11 @@ def tree_hash(directory):
 def bench_commit():
     def out(*args):
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    return {"commit": out("rev-parse", "HEAD"), "dirty": bool(out("status", "--porcelain"))}
+    commit = out("rev-parse", "HEAD")
+    if commit:
+        return {"commit": commit, "dirty": bool(out("status", "--porcelain"))}
+    return {"commit": os.environ.get("ARCHBENCH_COMMIT", "unknown"),
+            "dirty": os.environ.get("ARCHBENCH_DIRTY", "true") != "false"}
 
 
 def tool_versions(harness, opencode_version, venv_bin=VENV_BIN):
@@ -333,7 +342,7 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
 
     workspace = make_workspace(base, condition, case_adrs, native_adrs,
                                context_adrs=context_adrs if context_adrs.is_dir() else None)
-    env = agent_env(venv_bin)
+    env = agent_env(venv_bin, task)
     if "python_path" in task:
         paths = [str(workspace / task["python_path"])]
         if env.get("PYTHONPATH"):

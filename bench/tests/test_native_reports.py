@@ -132,3 +132,49 @@ def test_focused_maven_invocation_disables_surefire_retries(tmp_path, monkeypatc
 
     monkeypatch.setattr(maven_probe, "run_native", run)
     assert maven_probe.run_maven_tests(tmp_path, "module", ("Example",)) == {"pkg.Example::one": False}
+
+
+def test_runner_picks_case_jdk(monkeypatch):
+    from native import runner_env
+
+    monkeypatch.setenv("JAVA_HOME", "/host/java")
+    monkeypatch.setenv("ARCHBENCH_JAVA_17_HOME", "/jdk17")
+    monkeypatch.setenv("ARCHBENCH_JAVA_21_HOME", "/jdk21")
+    monkeypatch.delenv("JAVA_VERSION", raising=False)
+    spring = runner_env({"native_tool": "gradle", "native_java_version": "17"})
+    assert spring["JAVA_HOME"] == "/jdk17"
+    assert spring["PATH"].split(":")[0] == "/jdk17/bin"
+    assert spring["JAVA_VERSION"] == "17"
+    assert runner_env({"native_tool": "maven"})["JAVA_HOME"] == "/jdk21"
+    assert runner_env({"native_tool": "go"})["JAVA_HOME"] == "/host/java"
+
+
+def test_runner_picks_case_dotnet(monkeypatch):
+    from native import runner_env
+
+    monkeypatch.setenv("DOTNET_ROOT", "/host/dotnet")
+    monkeypatch.setenv("ARCHBENCH_DOTNET_8_ROOT", "/dotnet8")
+    monkeypatch.setenv("ARCHBENCH_DOTNET_10_ROOT", "/dotnet10")
+    ef = runner_env({"native_tool": "dotnet", "native_dotnet_version": "8"})
+    assert ef["DOTNET_ROOT"] == "/dotnet8"
+    assert ef["PATH"].split(":")[0] == "/dotnet8"
+    mass = runner_env({"native_tool": "dotnet", "native_dotnet_version": "10"})
+    assert mass["DOTNET_ROOT"] == "/dotnet10"
+    assert runner_env({"native_tool": "go"})["DOTNET_ROOT"] == "/host/dotnet"
+
+
+def test_agent_toolchain_does_not_expose_evaluator_metadata(monkeypatch, tmp_path):
+    from native import runner_env
+    from run_agent import agent_env
+
+    monkeypatch.setenv("ARCHBENCH_JAVA_17_HOME", "/jdk17")
+    monkeypatch.setenv("ARCHBENCH_EXPECTED_TEST_COUNTS", '{"inherited.secret.Test": 1}')
+    monkeypatch.setenv("ARCHBENCH_NATIVE_TIMEOUT", "999")
+    task = {"native_tool": "gradle", "native_java_version": "17",
+            "native_test_counts": {"hidden.FeatureTest": 1}}
+    agent = agent_env(tmp_path / "bin", task)
+    assert agent["JAVA_HOME"] == "/jdk17"
+    assert "ARCHBENCH_EXPECTED_TEST_COUNTS" not in agent
+    assert "ARCHBENCH_NATIVE_TIMEOUT" not in agent
+    assert "ARCHBENCH_EXPECTED_TEST_COUNTS" not in agent_env(tmp_path / "bin")
+    assert json.loads(runner_env(task)["ARCHBENCH_EXPECTED_TEST_COUNTS"]) == {"hidden.FeatureTest": 1}
