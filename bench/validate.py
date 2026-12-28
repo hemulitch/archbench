@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import xml.etree.ElementTree as ET
 from fnmatch import fnmatchcase
 from pathlib import Path
@@ -196,7 +197,7 @@ def model_matches_diagram(base, task):
     return archcheck.check(base, probe)["status"] == "pass"
 
 
-def validate(task_dir):
+def validate(task_dir, progress=None):
     task = yaml.safe_load((task_dir / "task.yaml").read_text(encoding="utf-8"))
     outcome = {"id": task["id"], "validated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                "variants": {}, "diagram_matches_base": None}
@@ -211,6 +212,8 @@ def validate(task_dir):
         setup_error = str(error)
 
     for variant in VARIANTS:
+        if progress is not None:
+            progress(variant, "start")
         existing, feature = {}, {}
         try:
             if setup_error is not None:
@@ -234,7 +237,51 @@ def validate(task_dir):
             "architecture": arch,
             "problems": problems,
         }
+        if progress is not None:
+            progress(variant, "OK" if not problems else "FAIL")
     return outcome
+
+
+def write_report(path, report):
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                     prefix=f".{path.name}.", delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            json.dump(report, stream, ensure_ascii=False, indent=2)
+            stream.flush()
+            os.replace(temporary, path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+class ValidationProgress:
+    def __init__(self, total):
+        self.total = total
+        self.completed = 0
+        self.started = time.monotonic()
+        self.variant_started = self.started
+
+    def line(self, message):
+        width = 24
+        total = self.total * len(VARIANTS)
+        filled = width * self.completed // total if total else width
+        bar = "#" * filled + "-" * (width - filled)
+        elapsed = int(time.monotonic() - self.started)
+        print(f"[{bar}] {self.completed:3}/{total} variants | {elapsed // 60}m {elapsed % 60:02}s | {message}",
+              file=sys.stderr, flush=True)
+
+    def case(self, index, name):
+        self.label = f"case {index}/{self.total} {name}"
+        self.line(f"{self.label}: preparing")
+
+    def variant(self, variant, status):
+        if status == "start":
+            self.variant_started = time.monotonic()
+            self.line(f"{self.label}/{variant}: running")
+        else:
+            self.completed += 1
+            elapsed = time.monotonic() - self.variant_started
+            self.line(f"{self.label}/{variant}: {status} ({elapsed:.1f}s)")
 
 
 def main():
@@ -246,7 +293,15 @@ def main():
     found = {path.parent.name for path in (ROOT / "tasks").glob("*/task.yaml")}
     if selected - found:
         parser.error(f"unknown tasks: {', '.join(sorted(selected - found))}")
-    report = [validate(ROOT / "tasks" / name) for name in sorted(selected or found)]
+    names = sorted(selected or found)
+    progress = ValidationProgress(len(names))
+    partial = args.output.with_name(f"{args.output.stem}.partial{args.output.suffix}")
+    report = []
+    write_report(partial, report)
+    for index, name in enumerate(names, 1):
+        progress.case(index, name)
+        report.append(validate(ROOT / "tasks" / name, progress.variant))
+        write_report(partial, report)
 
     print(f"{'task':28} {'variant':10} {'existing':9} {'feature':8} {'architecture':32} verdict")
     ok = True
@@ -260,9 +315,8 @@ def main():
             verdict = "OK" if not data["problems"] else "; ".join(data["problems"])
             ok &= not data["problems"]
             print(f"{task['id']:28} {name:10} {data['existing_passed']:9} {data['feature_passed']:8} {found:32} {verdict}")
-    args.output.write_text(
-        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    write_report(args.output, report)
+    partial.unlink(missing_ok=True)
     sys.exit(0 if ok else 1)
 
 
