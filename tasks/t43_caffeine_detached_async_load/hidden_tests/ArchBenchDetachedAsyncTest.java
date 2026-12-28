@@ -4,6 +4,7 @@ import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertTrue;
 
+import java.lang.reflect.Method;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -18,7 +19,12 @@ public final class ArchBenchDetachedAsyncTest {
     var pending = new CompletableFuture<Integer>();
     BiFunction<String, Executor, CompletableFuture<Integer>> loader = (key, executor) -> pending;
 
-    var method = AsyncCache.class.getMethod("getDetached", Object.class, BiFunction.class);
+    Method method;
+    try {
+      method = AsyncCache.class.getMethod("getDetached", Object.class, BiFunction.class);
+    } catch (NoSuchMethodException absent) {
+      throw new AssertionError("AsyncCache.getDetached is missing", absent);
+    }
     var client = (CompletableFuture<?>) method.invoke(cache, "key", loader);
     assertTrue(client.cancel(false));
     assertFalse(pending.isCancelled());

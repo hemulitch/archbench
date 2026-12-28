@@ -6,3 +6,14 @@ allprojects {
         reports.junitXml.required.set(true)
     }
 }
+
+// Upstream retry plugins can repeat expected assertion failures and corrupt test counts.
+gradle.projectsEvaluated {
+    gradle.rootProject.allprojects {
+        if (plugins.hasPlugin("org.gradle.test-retry")) {
+            tasks.withType(Test).configureEach {
+                extensions.getByName("retry").maxRetries.set(0)
+            }
+        }
+    }
+}
