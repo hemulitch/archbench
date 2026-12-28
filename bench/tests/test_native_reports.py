@@ -161,3 +161,20 @@ def test_runner_picks_case_dotnet(monkeypatch):
     mass = runner_env({"native_tool": "dotnet", "native_dotnet_version": "10"})
     assert mass["DOTNET_ROOT"] == "/dotnet10"
     assert runner_env({"native_tool": "go"})["DOTNET_ROOT"] == "/host/dotnet"
+
+
+def test_agent_toolchain_does_not_expose_evaluator_metadata(monkeypatch, tmp_path):
+    from native import runner_env
+    from run_agent import agent_env
+
+    monkeypatch.setenv("ARCHBENCH_JAVA_17_HOME", "/jdk17")
+    monkeypatch.setenv("ARCHBENCH_EXPECTED_TEST_COUNTS", '{"inherited.secret.Test": 1}')
+    monkeypatch.setenv("ARCHBENCH_NATIVE_TIMEOUT", "999")
+    task = {"native_tool": "gradle", "native_java_version": "17",
+            "native_test_counts": {"hidden.FeatureTest": 1}}
+    agent = agent_env(tmp_path / "bin", task)
+    assert agent["JAVA_HOME"] == "/jdk17"
+    assert "ARCHBENCH_EXPECTED_TEST_COUNTS" not in agent
+    assert "ARCHBENCH_NATIVE_TIMEOUT" not in agent
+    assert "ARCHBENCH_EXPECTED_TEST_COUNTS" not in agent_env(tmp_path / "bin")
+    assert json.loads(runner_env(task)["ARCHBENCH_EXPECTED_TEST_COUNTS"]) == {"hidden.FeatureTest": 1}

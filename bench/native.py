@@ -18,7 +18,7 @@ class TestRunError(RuntimeError):
     """The selected tests did not produce a complete, usable result."""
 
 
-def runner_env(task):
+def toolchain_env(task):
     env = dict(os.environ)
     if task.get("native_tool") in {"maven", "gradle"}:
         version = str(task.get("native_java_version", "21"))
@@ -33,8 +33,12 @@ def runner_env(task):
         if home:
             env["DOTNET_ROOT"] = home
             env["PATH"] = home + os.pathsep + env.get("PATH", "")
+    return env
+
+
+def runner_env(task):
     return {
-        **env,
+        **toolchain_env(task),
         "ARCHBENCH_NATIVE_TIMEOUT": str(task.get("native_timeout_seconds", NATIVE_TIMEOUT)),
         "ARCHBENCH_EXPECTED_TEST_COUNTS": json.dumps(task.get("native_test_counts", {})),
     }

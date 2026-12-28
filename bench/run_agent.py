@@ -37,7 +37,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from adr_reads import record_read  # noqa: E402
 import evaluate  # noqa: E402
 import opencode_runner  # noqa: E402
-from native import native_tool_versions, runner_env  # noqa: E402
+from native import native_tool_versions, toolchain_env  # noqa: E402
 from source import COPY_IGNORE, task_python, task_source  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,8 +88,9 @@ def claude_command(model, effort, max_budget_usd):
 
 
 def agent_env(venv_bin=VENV_BIN, task=None):
-    parent = runner_env(task) if task is not None else os.environ
-    env = {k: v for k, v in parent.items() if not k.startswith("CLAUDE_CODE_")}
+    parent = toolchain_env(task) if task is not None else os.environ
+    private = {"ARCHBENCH_EXPECTED_TEST_COUNTS", "ARCHBENCH_NATIVE_TIMEOUT"}
+    env = {k: v for k, v in parent.items() if not k.startswith("CLAUDE_CODE_") and k not in private}
     env["PATH"] = f"{venv_bin}{os.pathsep}{env.get('PATH', '')}"
     env["VIRTUAL_ENV"] = str(venv_bin.parent)
     env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
