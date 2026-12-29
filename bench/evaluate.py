@@ -16,6 +16,7 @@ Outcome of a run:
     solved_undetermined   all tests pass, architecture check cannot decide
 """
 import json
+import re
 import ast
 import shutil
 import subprocess
@@ -63,6 +64,19 @@ def outcome_of(apply_ok, functional, arch_status):
     }[arch_status]
 
 
+def candidate_java_compile_failure(error, workspace, modified_sources):
+    """Only classify a Gradle compilation diagnostic against a changed Java source.
+
+    Missing XML, timeouts, dependency failures and unrelated compiler errors remain
+    evaluation errors rather than falsely penalizing a model.
+    """
+    text = str(error)
+    if not re.search(r"Execution failed for task '[^']*:(?:compileJava|compileTestJava)'", text):
+        return False
+    return any(re.search(rf"(?m)^\s*{re.escape(str(workspace / name))}:\d+:\s*error:", text)
+               for name in modified_sources if name.endswith('.java'))
+
+
 def evaluate(task_dir, patch_text):
     task_dir = Path(task_dir)
     task = yaml.safe_load((task_dir / "task.yaml").read_text(encoding="utf-8"))
@@ -108,8 +122,12 @@ def evaluate(task_dir, patch_text):
             arch_workspace = validate.architecture_workspace(workspace, task)
             existing, feature = validate.run_tests(workspace, task_dir, task, base)
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+            candidate_failure = (task.get("native_tool") == "gradle" and
+                                 candidate_java_compile_failure(error, workspace, set(files) - set(harness) - set(added)))
             result.update(existing={}, feature={}, functional=False, architecture=None,
-                          test_error=str(error), outcome="evaluation_error")
+                          test_error=str(error), outcome="not_solved" if candidate_failure else "evaluation_error")
+            if candidate_failure:
+                result["failure_kind"] = "candidate_compile_error"
             return result
         arch = archcheck.check(arch_workspace, task, base, task_dir=task_dir)
 

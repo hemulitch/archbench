@@ -24,6 +24,7 @@ import hashlib
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -271,6 +272,37 @@ def run_id(task_id, agent, model, condition, effort, repeat):
     return f"{task_id}__{agent}__{model}__{condition}__{effort}__r{repeat}"
 
 
+def run_agent_process(command, *, prompt, cwd, env, transcript, stderr, timeout_s):
+    """Stop the entire agent process group before reading logs or taking a patch."""
+    def interrupted_signal(_signum, _frame):
+        raise KeyboardInterrupt
+
+    previous_term = signal.signal(signal.SIGTERM, interrupted_signal)
+    process = None
+    try:
+        process = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.PIPE,
+                                   stdout=transcript, stderr=stderr, start_new_session=True)
+        try:
+            process.communicate(input=prompt, timeout=timeout_s)
+            return process.returncode, False, False
+        except subprocess.TimeoutExpired:
+            return None, True, False
+        except KeyboardInterrupt:
+            return None, False, True
+    finally:
+        try:
+            if process is not None:
+                # Also kill group members if the CLI has already returned. A
+                # background server may still have the transcript file open.
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.wait()
+        finally:
+            signal.signal(signal.SIGTERM, previous_term)
+
+
 def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd, keep_workspace,
             *, harness="claude-code", opencode_binary=None, opencode_version=None):
     task_dir = ROOT / "tasks" / task_id
@@ -280,7 +312,7 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
         print(f"skip  {rid} (done)")
         return json.loads((out / "eval.json").read_text(encoding="utf-8"))
     if out.exists():
-        shutil.rmtree(out)  # an unfinished run is redone from scratch
+        raise RuntimeError(f"Unfinished attempt preserved at {out}; recover its patch or explicitly archive before retrying")
     out.mkdir(parents=True)
 
     task = yaml.safe_load((task_dir / "task.yaml").read_text(encoding="utf-8"))
@@ -353,14 +385,10 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
                                           config["harness_config"])
     print(f"run   {rid}\n      workspace {workspace}", flush=True)
     started = time.monotonic()
-    timed_out = False
     with open(out / "transcript.jsonl", "wb") as transcript, open(out / "agent_stderr.log", "wb") as stderr:
-        try:
-            done = subprocess.run(command, input=stdin_prompt.encode("utf-8"), cwd=workspace,
-                                  env=env, stdout=transcript, stderr=stderr, timeout=timeout_s)
-            exit_code = done.returncode
-        except subprocess.TimeoutExpired:
-            timed_out, exit_code = True, None
+        exit_code, timed_out, interrupted = run_agent_process(
+            command, prompt=stdin_prompt.encode("utf-8"), cwd=workspace, env=env,
+            transcript=transcript, stderr=stderr, timeout_s=timeout_s)
 
     transcript_path = out / "transcript.jsonl"
     if harness == "opencode":
@@ -371,7 +399,7 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
             agent["total_cost_usd"] = None
     else:
         agent = summarize_transcript(transcript_path, native_adrs, target_adrs=target_adrs, workspace=workspace)
-    agent.update(exit_code=exit_code, timed_out=timed_out,
+    agent.update(exit_code=exit_code, timed_out=timed_out, interrupted=interrupted,
                  wall_time_s=round(time.monotonic() - started, 1))
     (out / "agent.json").write_text(json.dumps(agent, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -381,6 +409,10 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
         print(f"      kept workspace {workspace}")
     else:
         shutil.rmtree(workspace.parent, ignore_errors=True)
+
+    if interrupted:
+        print(f"Interrupted: saved patch for offline evaluation at {out}", flush=True)
+        raise KeyboardInterrupt
 
     result = evaluate.evaluate(task_dir, patch)
     result["agent_ok"] = exit_code == 0 and not timed_out and not agent.get("is_error")
