@@ -8,9 +8,14 @@ def record_read(summary, path, native_adrs, target_adrs, workspace=None):
         return
     candidate = Path(os.path.normpath(path))
     if workspace is not None and candidate.is_absolute():
-        if not candidate.is_relative_to(workspace):
-            return
-        candidate = candidate.relative_to(workspace)
+        if candidate.is_relative_to(workspace):
+            candidate = candidate.relative_to(workspace)
+        else:
+            # macOS temp directories can be reported via /private/var rather than /var.
+            real_workspace = workspace.resolve()
+            if not candidate.is_relative_to(real_workspace):
+                return
+            candidate = candidate.relative_to(real_workspace)
     if '..' in candidate.parts:
         return
 

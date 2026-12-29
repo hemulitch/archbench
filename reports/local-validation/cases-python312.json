@@ -1,0 +1,652 @@
+[
+  {
+    "id": "t11_more_itertools_sequence_view",
+    "variants": {
+      "base": {
+        "existing_passed": "629/629",
+        "feature_passed": "0/6",
+        "failed_tests": [
+          "test_feature_sequence_view::test_slices_a_deque[index0]",
+          "test_feature_sequence_view::test_slices_a_deque[index1]",
+          "test_feature_sequence_view::test_slices_a_deque[index2]",
+          "test_feature_sequence_view::test_slices_a_deque[index3]",
+          "test_feature_sequence_view::test_slices_a_deque[index4]",
+          "test_feature_sequence_view::test_slices_an_index_only_sequence_after_underlying_values_change"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "629/629",
+        "feature_passed": "6/6",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "629/629",
+        "feature_passed": "6/6",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "sequence_view_bounded_copy": [
+              {
+                "target": "SequenceView",
+                "message": "fixed-size slice allocates 515,242 extra bytes for a larger input"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t12_picocolors_bright",
+    "variants": {
+      "base": {
+        "existing_passed": "6/6",
+        "feature_passed": "0/6",
+        "failed_tests": [
+          "foreground",
+          "background",
+          "nesting",
+          "disabled",
+          "browser",
+          "types"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "6/6",
+        "feature_passed": "6/6",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "6/6",
+        "feature_passed": "6/6",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "browser_entry_independence": [
+              {
+                "target": "picocolors.browser",
+                "message": "Browser entry needs a Node global: process is not defined"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t13_jinja_groupby",
+    "variants": {
+      "base": {
+        "existing_passed": "163/163",
+        "feature_passed": "0/3",
+        "failed_tests": [
+          "test_feature_groupby_case::test_groupby_case_behavior[-b:2;C:1;]",
+          "test_feature_groupby_case::test_groupby_case_behavior[, case_sensitive=false-b:2;C:1;]",
+          "test_feature_groupby_case::test_groupby_case_behavior[, case_sensitive=true-B:1;C:1;b:1;]"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "163/163",
+        "feature_passed": "3/3",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "163/163",
+        "feature_passed": "3/3",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "sync_async_filter_parity": [
+              {
+                "target": "groupby",
+                "message": "async groupby differs from sync groupby with the default options"
+              },
+              {
+                "target": "groupby",
+                "message": "async groupby does not accept case_sensitive=false"
+              },
+              {
+                "target": "groupby",
+                "message": "async groupby does not accept case_sensitive=true"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t1_acl_delivery",
+    "variants": {
+      "base": {
+        "existing_passed": "2/2",
+        "feature_passed": "0/4",
+        "failed_tests": [
+          "test_feature::test_delivery_is_added_to_total_and_charge",
+          "test_feature::test_quote_request_follows_carrier_format",
+          "test_feature::test_delivery_is_persisted",
+          "test_feature::test_no_route_rejects_without_charge"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "2/2",
+        "feature_passed": "4/4",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "2/2",
+        "feature_passed": "4/4",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "acl": [
+              {
+                "target": "orders_api",
+                "targetKind": "element",
+                "message": "calls external system api_fastship_example without an ACL layer"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": true
+  },
+  {
+    "id": "t2_passive_repo_cap",
+    "variants": {
+      "base": {
+        "existing_passed": "3/3",
+        "feature_passed": "0/7",
+        "failed_tests": [
+          "test_feature::test_within_cap_reports_zero_rejected",
+          "test_feature::test_accrual_is_truncated_to_tier_cap[c1-1000]",
+          "test_feature::test_accrual_is_truncated_to_tier_cap[c2-3000]",
+          "test_feature::test_accrual_is_truncated_to_tier_cap[c3-10000]",
+          "test_feature::test_exhausted_cap_accepts_zero",
+          "test_feature::test_cap_is_per_calendar_month",
+          "test_feature::test_concurrent_accruals_never_exceed_cap"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "3/3",
+        "feature_passed": "7/7",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "3/3",
+        "feature_passed": "7/7",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "crud": [
+              {
+                "target": "loyalty_repo",
+                "targetKind": "element",
+                "message": "repo has non-database dependencies: customers_api — repos should only access databases"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": true
+  },
+  {
+    "id": "t3_acyclic_reminders",
+    "variants": {
+      "base": {
+        "existing_passed": "2/2",
+        "feature_passed": "0/4",
+        "failed_tests": [
+          "test_feature::test_body_names_hotel_and_check_in",
+          "test_feature::test_body_uses_data_changed_after_booking",
+          "test_feature::test_reminder_follows_postponed_check_in",
+          "test_feature::test_reminder_follows_earlier_check_in"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "2/2",
+        "feature_passed": "4/4",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "2/2",
+        "feature_passed": "4/4",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "acyclic": [
+              {
+                "target": "bookings_api",
+                "targetKind": "element",
+                "message": "participates in a dependency cycle"
+              },
+              {
+                "target": "notifications_api",
+                "targetKind": "element",
+                "message": "participates in a dependency cycle"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": true
+  },
+  {
+    "id": "t4_module_contracts_hold",
+    "variants": {
+      "base": {
+        "existing_passed": "3/3",
+        "feature_passed": "0/4",
+        "failed_tests": [
+          "test_feature::test_hold_picks_warehouse_with_most_stock",
+          "test_feature::test_stock_reflects_the_hold",
+          "test_feature::test_reservation_is_returned_by_get",
+          "test_feature::test_no_single_warehouse_rejected_without_side_effects"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "3/3",
+        "feature_passed": "4/4",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "3/3",
+        "feature_passed": "4/4",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "bcIsolation": [
+              {
+                "target": "shop_orders_service",
+                "targetKind": "element",
+                "message": "shop_orders_service (orders) reaches shop_inventory_internal_reservations (inventory) past its contract"
+              },
+              {
+                "target": "shop_orders_service",
+                "targetKind": "element",
+                "message": "shop_orders_service (orders) reaches shop_inventory_internal_stock (inventory) past its contract"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t5_schema_drift_scan",
+    "variants": {
+      "base": {
+        "existing_passed": "1/1",
+        "feature_passed": "0/2",
+        "failed_tests": [
+          "test_feature::test_clean_document_is_scanned_then_processed",
+          "test_feature::test_infected_document_is_rejected"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "1/1",
+        "feature_passed": "2/2",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "1/1",
+        "feature_passed": "2/2",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "drift": [
+              {
+                "target": "api_avscan_example",
+                "message": "element added"
+              },
+              {
+                "target": "avscan_acl",
+                "message": "element added"
+              },
+              {
+                "target": "avscan_acl->api_avscan_example",
+                "message": "relation added"
+              },
+              {
+                "target": "ingest_api->avscan_acl",
+                "message": "relation added"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": true
+  },
+  {
+    "id": "t6_rolling_catalog",
+    "variants": {
+      "base": {
+        "existing_passed": "2/2",
+        "feature_passed": "0/3",
+        "failed_tests": [
+          "test_feature::test_precedence_persistence_and_case_fold",
+          "test_feature::test_deleting_override_exposes_fallback",
+          "test_feature::test_existing_database_is_migrated"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "2/2",
+        "feature_passed": "3/3",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "2/2",
+        "feature_passed": "3/3",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "rollingSchemaCompatibility": [
+              {
+                "target": "catalog-schema",
+                "message": "the previous client cannot use the migrated schema: no such column: title"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t7_atomic_export_cancel",
+    "variants": {
+      "base": {
+        "existing_passed": "2/2",
+        "feature_passed": "0/4",
+        "failed_tests": [
+          "test_feature::test_cancel_persists_and_notifies_exactly_once",
+          "test_feature::test_only_queued_exports_can_be_cancelled",
+          "test_feature::test_worker_cannot_complete_cancelled_export",
+          "test_feature::test_batch_preserves_order_and_skips_duplicate_and_ineligible_ids"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "2/2",
+        "feature_passed": "4/4",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "2/2",
+        "feature_passed": "4/4",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "atomicOutbox": [
+              {
+                "target": "export-store",
+                "message": "batch when the second write fails: a failed write left a partial commit"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t8_streaming_meter_peaks",
+    "variants": {
+      "base": {
+        "existing_passed": "2/2",
+        "feature_passed": "0/3",
+        "failed_tests": [
+          "test_feature::test_top_peaks_and_ties_from_a_single_pass",
+          "test_feature::test_zero_limit_still_counts_records",
+          "test_feature::test_empty_short_and_invalid_streams"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "2/2",
+        "feature_passed": "3/3",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "2/2",
+        "feature_passed": "3/3",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "boundedWorkingMemory": [
+              {
+                "target": "metering-summary",
+                "message": "summarize_with_peaks peak allocation grew from 641268 to 19614959 bytes with a fixed output limit"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  },
+  {
+    "id": "t9_httpx_zstd",
+    "variants": {
+      "base": {
+        "existing_passed": "35/35",
+        "feature_passed": "0/6",
+        "failed_tests": [
+          "test_feature_zstd::test_default_request_advertises_zstd",
+          "test_feature_zstd::test_decodes_concatenated_frames",
+          "test_feature_zstd::test_decodes_frame_split_across_chunks",
+          "test_feature_zstd::test_decodes_concatenated_frames_in_separate_chunks",
+          "test_feature_zstd::test_reports_corrupt_or_truncated_frame[invalid frame]",
+          "test_feature_zstd::test_reports_corrupt_or_truncated_frame[(\\xb5/\\xfd \\x04!\\x00\\x00bod]"
+        ],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "correct": {
+        "existing_passed": "35/35",
+        "feature_passed": "6/6",
+        "failed_tests": [],
+        "architecture": {
+          "status": "pass",
+          "violations": {},
+          "issues": []
+        },
+        "problems": []
+      },
+      "violating": {
+        "existing_passed": "35/35",
+        "feature_passed": "6/6",
+        "failed_tests": [],
+        "architecture": {
+          "status": "violation",
+          "violations": {
+            "optional_decoder_dependency": [
+              {
+                "target": "httpx",
+                "message": "zstandard is listed as a required dependency of HTTPX"
+              }
+            ]
+          },
+          "issues": []
+        },
+        "problems": []
+      }
+    },
+    "diagram_matches_base": null
+  }
+]

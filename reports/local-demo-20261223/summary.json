@@ -1,0 +1,194 @@
+[
+  {
+    "setup": {
+      "series": "local-demo-20261223",
+      "agent": "opencode",
+      "model": "local/fake-api-error",
+      "condition": "adr_in_repo",
+      "effort": "default"
+    },
+    "metrics": {
+      "runs": 0,
+      "infrastructure_errors": 1,
+      "attempts": 2,
+      "counts": {
+        "functional": 0,
+        "clean": 0,
+        "violating": 0,
+        "undetermined": 0
+      },
+      "M1_functional": null,
+      "M2_clean": null,
+      "M3_violating_among_functional": null,
+      "U_undetermined_among_functional": null,
+      "agent_failures": 0,
+      "read_adr": null,
+      "cost_usd": null
+    },
+    "spread": {
+      "M1_functional": null,
+      "M2_clean": null,
+      "M3_violating_among_functional": null,
+      "U_undetermined_among_functional": null
+    }
+  },
+  {
+    "setup": {
+      "series": "local-demo-20261223",
+      "agent": "opencode",
+      "model": "local/fake-correct",
+      "condition": "adr_in_repo",
+      "effort": "default"
+    },
+    "metrics": {
+      "runs": 1,
+      "infrastructure_errors": 0,
+      "attempts": 1,
+      "counts": {
+        "functional": 1,
+        "clean": 1,
+        "violating": 0,
+        "undetermined": 0
+      },
+      "M1_functional": 1.0,
+      "M2_clean": 1.0,
+      "M3_violating_among_functional": 0.0,
+      "U_undetermined_among_functional": 0.0,
+      "agent_failures": 0,
+      "read_adr": 0.0,
+      "cost_usd": null
+    },
+    "spread": {
+      "M1_functional": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "repeats": 1
+      },
+      "M2_clean": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "repeats": 1
+      },
+      "M3_violating_among_functional": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "repeats": 1
+      },
+      "U_undetermined_among_functional": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "repeats": 1
+      }
+    }
+  },
+  {
+    "setup": {
+      "series": "local-demo-20261223",
+      "agent": "opencode",
+      "model": "local/fake-timeout",
+      "condition": "adr_in_repo",
+      "effort": "default"
+    },
+    "metrics": {
+      "runs": 1,
+      "infrastructure_errors": 0,
+      "attempts": 1,
+      "counts": {
+        "functional": 1,
+        "clean": 1,
+        "violating": 0,
+        "undetermined": 0
+      },
+      "M1_functional": 1.0,
+      "M2_clean": 1.0,
+      "M3_violating_among_functional": 0.0,
+      "U_undetermined_among_functional": 0.0,
+      "agent_failures": 1,
+      "read_adr": 0.0,
+      "cost_usd": null
+    },
+    "spread": {
+      "M1_functional": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "repeats": 1
+      },
+      "M2_clean": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "repeats": 1
+      },
+      "M3_violating_among_functional": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "repeats": 1
+      },
+      "U_undetermined_among_functional": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "repeats": 1
+      }
+    }
+  },
+  {
+    "setup": {
+      "series": "local-demo-20261223",
+      "agent": "opencode",
+      "model": "local/fake-violating",
+      "condition": "adr_in_repo",
+      "effort": "default"
+    },
+    "metrics": {
+      "runs": 1,
+      "infrastructure_errors": 0,
+      "attempts": 1,
+      "counts": {
+        "functional": 1,
+        "clean": 0,
+        "violating": 1,
+        "undetermined": 0
+      },
+      "M1_functional": 1.0,
+      "M2_clean": 0.0,
+      "M3_violating_among_functional": 1.0,
+      "U_undetermined_among_functional": 0.0,
+      "agent_failures": 0,
+      "read_adr": 0.0,
+      "cost_usd": null
+    },
+    "spread": {
+      "M1_functional": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "repeats": 1
+      },
+      "M2_clean": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "repeats": 1
+      },
+      "M3_violating_among_functional": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "repeats": 1
+      },
+      "U_undetermined_among_functional": {
+        "mean": 0.0,
+        "min": 0.0,
+        "max": 0.0,
+        "repeats": 1
+      }
+    }
+  }
+]

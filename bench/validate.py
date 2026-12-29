@@ -127,10 +127,20 @@ def run_pytest(workspace, task_dir, task, base):
         )
         results = {}
         if not report.exists() or done.returncode not in {0, 1}:
-            raise RuntimeError(f"pytest exit {done.returncode}: no usable test results\n{done.stderr or done.stdout}")
+            raise RuntimeError(f"pytest failed (exit {done.returncode}): no usable test results\n{done.stderr or done.stdout}")
         for case in ET.parse(report).getroot().iter("testcase"):
             failed = any(child.tag in {"failure", "error"} for child in case)
-            results[f"{case.get('classname').split('.')[-1]}::{case.get('name')}"] = not failed
+            name = f"{case.get('classname', '').split('.')[-1]}::{case.get('name')}"
+            skipped = any(child.tag == "skipped" for child in case)
+            patterns = task.get("allowed_test_skips", [])
+            if sys.platform != "win32":
+                patterns = patterns + task.get("allowed_test_skips_non_windows", [])
+            allowed = not name.startswith("test_feature") and any(fnmatchcase(name, pattern) for pattern in patterns)
+            if name in results:
+                raise ValueError(f"duplicate pytest test identifier: {name}")
+            results[name] = not failed and (not skipped or allowed)
+        if done.returncode and results and all(results.values()):
+            raise RuntimeError("pytest failed despite reporting no failed test cases")
         return results
 
 

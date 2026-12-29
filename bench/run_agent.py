@@ -29,6 +29,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 from pathlib import Path
 from urllib.parse import quote
 
@@ -37,6 +38,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).parent))
 from adr_reads import record_read  # noqa: E402
 import evaluate  # noqa: E402
+import artifacts  # noqa: E402
 import opencode_runner  # noqa: E402
 from native import native_tool_versions, toolchain_env  # noqa: E402
 from source import COPY_IGNORE, task_python, task_source  # noqa: E402
@@ -265,6 +267,20 @@ def tool_versions(harness, opencode_version, venv_bin=VENV_BIN):
 
 # --- one run -----------------------------------------------------------------
 
+def execution_status(agent):
+    if agent.get("interrupted"):
+        return "interrupted"
+    if agent.get("timed_out"):
+        return "timeout"
+    if agent.get("subtype") in {"error_max_budget_usd", "error_max_turns"}:
+        return "limit_reached"
+    if agent.get("subtype") == "no_result_event":
+        return "infrastructure_error"
+    if agent.get("exit_code") == 0 and not agent.get("is_error") and not agent.get("error"):
+        return "completed"
+    return "infrastructure_error"
+
+
 def run_id(task_id, agent, model, condition, effort, repeat):
     if agent == "opencode":
         model = quote(model, safe="").replace("_", "%5F")
@@ -304,16 +320,33 @@ def run_agent_process(command, *, prompt, cwd, env, transcript, stderr, timeout_
 
 
 def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd, keep_workspace,
-            *, harness="claude-code", opencode_binary=None, opencode_version=None):
+            *, harness="claude-code", opencode_binary=None, opencode_version=None, series=None):
+    rid = run_id(task_id, harness, model, condition, effort, repeat)
+    if Path(rid).name != rid or chr(92) in rid:
+        raise ValueError("invalid run identifier")
+    if series is not None:
+        cell = artifacts.series_dir(RUNS, series) / rid
+        with artifacts.lock(cell):
+            return _run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd,
+                            keep_workspace, harness=harness, opencode_binary=opencode_binary,
+                            opencode_version=opencode_version, series=series, cell=cell)
+    return _run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd,
+                    keep_workspace, harness=harness, opencode_binary=opencode_binary,
+                    opencode_version=opencode_version, series=None, cell=None)
+
+
+def _run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd, keep_workspace,
+             *, harness, opencode_binary, opencode_version, series, cell):
     task_dir = ROOT / "tasks" / task_id
     rid = run_id(task_id, harness, model, condition, effort, repeat)
     out = RUNS / rid
-    if (out / "eval.json").exists():
+    if series is None and (out / "eval.json").exists():
         print(f"skip  {rid} (done)")
         return json.loads((out / "eval.json").read_text(encoding="utf-8"))
-    if out.exists():
+    if series is None and out.exists():
         raise RuntimeError(f"Unfinished attempt preserved at {out}; recover its patch or explicitly archive before retrying")
-    out.mkdir(parents=True)
+    if series is None:
+        out.mkdir(parents=True)
 
     task = yaml.safe_load((task_dir / "task.yaml").read_text(encoding="utf-8"))
     base = task_source(task_dir, task)
@@ -326,7 +359,7 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
             raise ValueError(f"{task_id}: invalid native ADR path {adr}")
     stdin_prompt = render_prompt(task_dir, condition, case_adrs or base / "docs" / "adr",
                                  base=base, native_adrs=native_adrs)
-    venv_bin = task_python(task).parent if "python_env" in task else VENV_BIN
+    venv_bin = task_python(task).parent
     prompt = stdin_prompt
     if harness == "opencode":
         # OpenCode v1 prepends a newline when appending stdin to the empty CLI message.
@@ -334,7 +367,6 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
         command = opencode_runner.command(opencode_binary, model, effort if effort != "default" else None)
     else:
         command = claude_command(model, effort, max_budget_usd)
-    (out / "prompt.md").write_text(prompt, encoding="utf-8")
     config = {
         "run_id": rid,
         "task": task_id,
@@ -370,10 +402,48 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
     if "case_design" in task:
         config["case_design"] = task["case_design"]
     config["adr_read_metric_version"] = 2
-    (out / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
+    if series is not None:
+        config.update(series_id=series, planned_run_id=rid, bench_hash=tree_hash(ROOT / "bench"),
+                      provenance=artifacts.provenance(ROOT, task_dir, artifacts.source_hash(base), tree_hash),
+                      evaluation_environment=artifacts.evaluation_environment(task_python(task)))
+        fingerprint = artifacts.digest({**{k: v for k, v in config.items() if k not in {"started_at", "bench"}},
+                                        "bench": config["bench"]["commit"]})
+        out, saved = artifacts.prepare_attempt(cell, fingerprint)
+        if saved:
+            print(f"skip  {out.relative_to(RUNS)} ({artifacts.status(out)['status']})")
+            evaluation = out / "eval.json"
+            return json.loads(evaluation.read_text()) if evaluation.exists() else None
+        config.update(run_id=str(out.relative_to(RUNS)), fingerprint=fingerprint,
+                      attempt_id=out.name)
+        artifacts.write_json(out / "status.json", {"status": "running", "at": artifacts.now()})
+    (out / "prompt.md").write_text(prompt, encoding="utf-8")
+    artifacts.write_json(out / "config.json", config)
+    try:
+        return execute_attempt(task_dir, task, base, condition, case_adrs, native_adrs, context_adrs,
+                               target_adrs, venv_bin, stdin_prompt, command, config, out, timeout_s,
+                               keep_workspace, harness)
+    except Exception:
+        if series is None:
+            raise
+        stage = artifacts.status(out)["status"]
+        (out / "failure.log").write_text(traceback.format_exc(), encoding="utf-8")
+        if stage != "evaluated":
+            recoverable = stage == "evaluating" or (out / "patch.diff").exists()
+            failure_state = ("evaluation_error" if recoverable else "interrupted" if
+                             (out / "workspace.json").exists() else "infrastructure_error")
+            artifacts.write_json(out / "status.json", {"status": failure_state, "stage": stage, "at": artifacts.now()})
+        print(f"      {stage} failed; artifacts {out}", flush=True)
+        return None
 
+
+def execute_attempt(task_dir, task, base, condition, case_adrs, native_adrs, context_adrs, target_adrs,
+                    venv_bin, stdin_prompt, command, config, out, timeout_s, keep_workspace, harness):
+    series = config.get("series_id")
+    rid = config["run_id"]
     workspace = make_workspace(base, condition, case_adrs, native_adrs,
                                context_adrs=context_adrs if context_adrs.is_dir() else None)
+    if series is not None:
+        artifacts.write_json(out / "workspace.json", {"path": str(workspace)})
     env = agent_env(venv_bin, task)
     if "python_path" in task:
         paths = [str(workspace / task["python_path"])]
@@ -405,18 +475,42 @@ def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd
 
     patch = agent_patch(workspace)
     (out / "patch.diff").write_text(patch, encoding="utf-8")
+    if series is not None:
+        artifacts.write_json(out / "patch.json", {"sha256": sha256_text(patch)})
     if keep_workspace:
         print(f"      kept workspace {workspace}")
     else:
         shutil.rmtree(workspace.parent, ignore_errors=True)
 
     if interrupted:
+        if series is not None:
+            artifacts.write_json(out / "status.json", {"status": "interrupted", "at": artifacts.now()})
         print(f"Interrupted: saved patch for offline evaluation at {out}", flush=True)
         raise KeyboardInterrupt
 
-    result = evaluate.evaluate(task_dir, patch)
-    result["agent_ok"] = exit_code == 0 and not timed_out and not agent.get("is_error")
-    (out / "eval.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+    state = execution_status(agent)
+    if series is not None:
+        artifacts.write_json(out / "status.json", {"status": "evaluating", "at": artifacts.now()})
+    if series is not None and state == "infrastructure_error":
+        result = {"functional": False, "outcome": "infrastructure_error"}
+    else:
+        result = evaluate.evaluate(task_dir, patch)
+    result["agent_ok"] = state == "completed"
+    if series is not None:
+        result["execution_status"] = state
+        result = artifacts.save_evaluation(out, result, {**config["provenance"],
+                            "patch_sha256": sha256_text(patch), "versions": config["versions"],
+                            "native_tools": config.get("native_tools", {}),
+                            "environment": config["evaluation_environment"]})
+        if result["outcome"] == "evaluation_error":
+            artifacts.write_json(out / "status.json", {"status": "evaluation_error", "stage": "evaluating",
+                                                       "at": artifacts.now()})
+            return None
+        artifacts.write_json(out / "eval.json", result)
+        artifacts.write_json(out / "status.json", {"status": "infrastructure_error" if state == "infrastructure_error"
+                                                   else "evaluated", "execution_status": state, "at": artifacts.now()})
+    else:
+        artifacts.write_json(out / "eval.json", result)
     progress = f"steps {agent['steps']}" if harness == "opencode" else f"turns {agent.get('num_turns')}"
     cost = agent.get("total_cost_usd")
     cost_label = f"${cost:.3f}" if cost is not None else "—"
@@ -439,7 +533,10 @@ def main():
     parser.add_argument("--timeout", type=int, default=1800, help="seconds per run")
     parser.add_argument("--max-budget-usd", type=float, help="per run (Claude Code only)")
     parser.add_argument("--keep-workspace", action="store_true")
+    parser.add_argument("--series", help="explicit immutable series ID; omit to resume legacy flat runs")
     args = parser.parse_args()
+    if args.repeats < 1 or args.timeout < 1:
+        parser.error("--repeats and --timeout must be positive")
 
     all_tasks = sorted(p.name for p in (ROOT / "tasks").iterdir() if (p / "task.yaml").exists())
     tasks = all_tasks if args.tasks == "all" else args.tasks.split(",")
@@ -487,13 +584,46 @@ def main():
         effort = args.effort or "high"
         budget = args.max_budget_usd if args.max_budget_usd is not None else 5.0
 
+    if args.series is not None:
+        settings = {"tasks": {name: tree_hash(ROOT / "tasks" / name) for name in tasks},
+                    "models": models, "conditions": conditions, "repeats": args.repeats,
+                    "agent": args.agent, "effort": effort, "timeout_s": args.timeout,
+                    "max_budget_usd": budget, "bench_hash": tree_hash(ROOT / "bench"),
+                    "dependencies": {name: sha256_text((ROOT / name).read_text())
+                                     for name in ("requirements.lock", "package-lock.json")}}
+        planned = [run_id(t, args.agent, m, c, effort, r) for r in range(1, args.repeats + 1)
+                   for m in models for c in conditions for t in tasks]
+        if len(set(planned)) != len(planned):
+            parser.error("tasks, models and conditions must not contain duplicates")
+        try:
+            artifacts.freeze_manifest(artifacts.series_dir(RUNS, args.series), settings, planned)
+        except ValueError as error:
+            parser.error(str(error))
+
+    failed = False
     for repeat in range(1, args.repeats + 1):
         for model in models:
             for condition in conditions:
                 for task_id in tasks:
-                    run_one(task_id, model, condition, effort, repeat,
-                            args.timeout, budget, args.keep_workspace, harness=args.agent,
-                            opencode_binary=opencode_binary, opencode_version=opencode_version)
+                    for _ in range(2 if args.series is not None else 1):
+                        result = run_one(task_id, model, condition, effort, repeat,
+                                         args.timeout, budget, args.keep_workspace, harness=args.agent,
+                                         opencode_binary=opencode_binary, opencode_version=opencode_version,
+                                         series=args.series)
+                        if args.series is None:
+                            break
+                        if result is None:
+                            failed = True
+                            break
+                        if result.get("execution_status") == "interrupted":
+                            failed = True
+                            break
+                        if result.get("execution_status") != "infrastructure_error":
+                            break
+                    else:
+                        failed = True
+    if failed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

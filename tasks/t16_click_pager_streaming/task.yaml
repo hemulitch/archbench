@@ -5,6 +5,11 @@ source:
 test_paths:
   - tests/test_termui.py
 python_path: src
+# These upstream tests use msvcrt or Windows path handling.
+allowed_test_skips_non_windows:
+  - "test_termui::test_getchar_windows*"
+  - "test_termui::test_getchar_special_key_windows*"
+  - "test_termui::test_editor_windows_path_normalization*"
 architecture:
   source: scenario
   rule: pager_streams_incrementally

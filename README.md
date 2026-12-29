@@ -168,6 +168,12 @@ docker compose run --rm bench validate # все 52 кейса, три вариа
 
 ## Запуск
 
+Доработка механизма прогонов и локальная демонстрация без моделей описаны в
+[run-lifecycle.md](docs/run-lifecycle.md). [Результаты локальной проверки](reports/local-validation/README.md).
+[Состав изменений и вопросы для ревью](docs/changes-reproducible-runs.md).
+Новые серии используют явный `--series <имя>`; это имя фиксирует состав и параметры серии.
+Без флага сохраняется прежний формат `runs/<id>/` и повторно используются уже завершённые прогоны.
+
     uv venv --python 3.12 .venv && uv pip install -p .venv -r requirements.lock
     npm install
     .venv/bin/python bench/validate.py               # матрица по всем задачам
@@ -198,7 +204,7 @@ JavaScript-кейсы проверены с Node.js 25.8.1. Дополнител
     .venv/bin/python bench/run_agent.py --tasks all --models claude-haiku-5-5 \
         --conditions no_adr,adr_in_repo,adr_in_prompt --repeats 3
     .venv/bin/python bench/report.py                 # сводка в reports/summary.md
-    .venv/bin/python bench/report.py --reevaluate    # пересчитать всё из patch.diff
+    .venv/bin/python bench/report.py --series pilot --reevaluate  # новая версия оценок серии
     .venv/bin/python bench/evaluate.py <id> <patch>  # оценить один патч
 
 По умолчанию запускается Claude Code в режиме без интерфейса (`claude -p`).

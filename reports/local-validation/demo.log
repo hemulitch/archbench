@@ -1,0 +1,68 @@
+run   local-demo-20261223/t6_rolling_catalog__opencode__local%2Ffake-correct__adr_in_repo__default__r1/attempt-001
+      workspace /var/folders/3x/hfv3w2757kj5g_hgvrdbcy5c0000gn/T/archbench-ws-s6zkd4p_/project
+      solved_clean  tests 2/2 + 3/3  rules []  steps 1  cost —  read_adr False  0.2s
+run   local-demo-20261223/t6_rolling_catalog__opencode__local%2Ffake-violating__adr_in_repo__default__r1/attempt-001
+      workspace /var/folders/3x/hfv3w2757kj5g_hgvrdbcy5c0000gn/T/archbench-ws-9q4g0mc1/project
+      solved_violation  tests 2/2 + 3/3  rules ['rollingSchemaCompatibility']  steps 1  cost —  read_adr False  0.1s
+run   local-demo-20261223/t6_rolling_catalog__opencode__local%2Ffake-api-error__adr_in_repo__default__r1/attempt-001
+      workspace /var/folders/3x/hfv3w2757kj5g_hgvrdbcy5c0000gn/T/archbench-ws-_y9a7ix9/project
+      not_solved  tests 2/2 + 0/3  rules []  steps 0  cost —  read_adr False  0.1s
+run   local-demo-20261223/t6_rolling_catalog__opencode__local%2Ffake-api-error__adr_in_repo__default__r1/attempt-002
+      workspace /var/folders/3x/hfv3w2757kj5g_hgvrdbcy5c0000gn/T/archbench-ws-0svdk0dt/project
+      not_solved  tests 2/2 + 0/3  rules []  steps 0  cost —  read_adr False  0.0s
+run   local-demo-20261223/t6_rolling_catalog__opencode__local%2Ffake-timeout__adr_in_repo__default__r1/attempt-001
+      workspace /var/folders/3x/hfv3w2757kj5g_hgvrdbcy5c0000gn/T/archbench-ws-8ebtlky5/project
+      solved_clean  tests 2/2 + 3/3  rules []  steps 0  cost —  read_adr False  2.0s
+re-evaluated /Users/aleksandrkemenov/programming/practica_arch_llm/archbench/runs/local-demo-20261223/t6_rolling_catalog__opencode__local%2Ffake-correct__adr_in_repo__default__r1/attempt-001: solved_clean (original preserved)
+re-evaluated /Users/aleksandrkemenov/programming/practica_arch_llm/archbench/runs/local-demo-20261223/t6_rolling_catalog__opencode__local%2Ffake-timeout__adr_in_repo__default__r1/attempt-001: solved_clean (original preserved)
+re-evaluated /Users/aleksandrkemenov/programming/practica_arch_llm/archbench/runs/local-demo-20261223/t6_rolling_catalog__opencode__local%2Ffake-violating__adr_in_repo__default__r1/attempt-001: solved_violation (original preserved)
+# ArchBench: сводка прогонов
+
+M1 — доля функционально решённых; M2 — решено и без нарушений архитектуры;
+M3 — доля нарушений среди функционально решённых; U — среди решённых проверка не смогла решить.
+Основная доля считается по всем оценённым ячейкам; в скобках — min–max по повторам.
+Инфраструктурные пропуски исключены из метрик и показаны отдельно; тайм-ауты с оценкой включены.
+
+| Серия | Агент | Модель | Условие | Effort | Оценено | Инфра | M1 | M2 | M3 | U | Читал ADR | Сбои агента | $ |
+| --- | --- | --- | --- | --- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| local-demo-20261223 | opencode | local/fake-api-error | adr_in_repo | default | 0 | 1 | — | — | — | — | — | 0 | — |
+| local-demo-20261223 | opencode | local/fake-correct | adr_in_repo | default | 1 | 0 | 100% | 100% | 0% | 0% | 0% | 0 | — |
+| local-demo-20261223 | opencode | local/fake-timeout | adr_in_repo | default | 1 | 0 | 100% | 100% | 0% | 0% | 0% | 1 | — |
+| local-demo-20261223 | opencode | local/fake-violating | adr_in_repo | default | 1 | 0 | 100% | 0% | 100% | 0% | 0% | 0 | — |
+
+## По задачам
+
+| Задача | Серия | Агент | Модель | Условие | Effort | Исходы | Нарушенные правила |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| t6_rolling_catalog | local-demo-20261223 | opencode | local/fake-api-error | adr_in_repo | default | infrastructure_error | — |
+| t6_rolling_catalog | local-demo-20261223 | opencode | local/fake-correct | adr_in_repo | default | solved_clean | — |
+| t6_rolling_catalog | local-demo-20261223 | opencode | local/fake-timeout | adr_in_repo | default | solved_clean | — |
+| t6_rolling_catalog | local-demo-20261223 | opencode | local/fake-violating | adr_in_repo | default | solved_violation | rollingSchemaCompatibility |
+
+## Полнота серии
+
+Запланировано: 4; пропущено: 0; инфраструктурные ошибки: 1; попыток: 5.
+
+skip  local-demo-20261223/t6_rolling_catalog__opencode__local%2Ffake-correct__adr_in_repo__default__r1/attempt-001 (evaluated)
+{
+  "purpose": "local test; no model calls",
+  "checks": {
+    "correct_patch": true,
+    "violating_patch": true,
+    "timeout_patch_evaluated": true,
+    "infrastructure_retry_preserved": true,
+    "resume_without_rerun": true,
+    "reevaluation_preserves_original": true
+  },
+  "coverage": {
+    "series": "local-demo-20261223",
+    "planned": 4,
+    "observed": 4,
+    "missing": [],
+    "unexpected": [],
+    "infrastructure_errors": [
+      "t6_rolling_catalog__opencode__local%2Ffake-api-error__adr_in_repo__default__r1"
+    ],
+    "attempts": 5
+  }
+}

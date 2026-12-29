@@ -1,0 +1,13 @@
+task                         variant    existing  feature  architecture                     verdict
+t11_more_itertools_sequence_view base       629/629   0/6      pass                             OK
+t11_more_itertools_sequence_view correct    629/629   6/6      pass                             OK
+t11_more_itertools_sequence_view violating  629/629   6/6      sequence_view_bounded_copy       OK
+t12_picocolors_bright        base       6/6       0/6      pass                             OK
+t12_picocolors_bright        correct    6/6       6/6      pass                             OK
+t12_picocolors_bright        violating  6/6       6/6      browser_entry_independence       OK
+t13_jinja_groupby            base       159/163   0/3      pass                             existing tests must pass
+t13_jinja_groupby            correct    159/163   3/3      pass                             existing tests must pass
+t13_jinja_groupby            violating  159/163   3/3      sync_async_filter_parity         existing tests must pass
+t9_httpx_zstd                base       35/35     0/6      pass                             OK
+t9_httpx_zstd                correct    35/35     6/6      pass                             OK
+t9_httpx_zstd                violating  35/35     6/6      optional_decoder_dependency      OK
