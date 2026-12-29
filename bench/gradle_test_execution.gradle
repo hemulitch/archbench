@@ -1,0 +1,19 @@
+// Force the selected tests to execute and emit individual XML results.
+allprojects {
+    tasks.withType(Test).configureEach {
+        outputs.upToDateWhen { false }
+        outputs.doNotCacheIf("ArchBench requires a fresh test run") { true }
+        reports.junitXml.required.set(true)
+    }
+}
+
+// Upstream retry plugins can repeat expected assertion failures and corrupt test counts.
+gradle.projectsEvaluated {
+    gradle.rootProject.allprojects {
+        if (plugins.hasPlugin("org.gradle.test-retry")) {
+            tasks.withType(Test).configureEach {
+                extensions.getByName("retry").maxRetries.set(0)
+            }
+        }
+    }
+}

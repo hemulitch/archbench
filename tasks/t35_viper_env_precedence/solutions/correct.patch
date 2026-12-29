@@ -1,0 +1,37 @@
+--- a/viper.go
++++ b/viper.go
+@@ -934,7 +934,7 @@
+ func (v *Viper) Unmarshal(rawVal any, opts ...DecoderConfigOption) error {
+ 	keys := v.AllKeys()
+ 
+-	if v.experimentalBindStruct {
++	if v.bindStructKeys(rawVal) {
+ 		// TODO: make this optional?
+ 		structKeys, err := v.decodeStructKeys(rawVal, opts...)
+ 		if err != nil {
+@@ -946,6 +946,16 @@
+ 
+ 	// TODO: struct keys should be enough?
+ 	return decode(v.getSettings(keys), v.defaultDecoderConfig(rawVal, opts...))
++}
++
++// bindStructKeys limits automatic discovery to structure destinations.
++func (v *Viper) bindStructKeys(dst any) bool {
++	if v.experimentalBindStruct {
++		return true
++	}
++	targetType := reflect.TypeOf(dst)
++	return v.automaticEnvApplied && targetType != nil &&
++		targetType.Kind() == reflect.Pointer && targetType.Elem().Kind() == reflect.Struct
+ }
+ 
+ func (v *Viper) decodeStructKeys(input any, opts ...DecoderConfigOption) ([]string, error) {
+@@ -1037,7 +1047,7 @@
+ 
+ 	keys := v.AllKeys()
+ 
+-	if v.experimentalBindStruct {
++	if v.bindStructKeys(rawVal) {
+ 		// TODO: make this optional?
+ 		structKeys, err := v.decodeStructKeys(rawVal, opts...)
+ 		if err != nil {

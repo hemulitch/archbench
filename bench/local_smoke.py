@@ -62,7 +62,7 @@ print(json.dumps({{"type":"step_finish","part":{{"reason":"stop","tokens":{{"inp
     if any(path.read_bytes() != content for path, content in before.items()):
         raise RuntimeError("reevaluation changed an original evaluation")
     metrics = report.metrics(selected)
-    if (metrics["runs"], metrics["infrastructure_errors"], metrics["attempts"]) != (3, 1, 5):
+    if (metrics["evaluated_runs"], metrics["infrastructure_errors"], metrics["attempts"]) != (3, 1, 5):
         raise RuntimeError(f"unexpected local test counts: {metrics}")
     by_model = {run["config"]["model_requested"]: run["eval"] for run in selected}
     expected = {models[0]: "solved_clean", models[1]: "solved_violation", models[3]: "solved_clean"}

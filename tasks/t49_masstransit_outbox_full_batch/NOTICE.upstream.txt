@@ -1,0 +1,11 @@
+Upstream: https://github.com/MassTransit/MassTransit.git
+Base: 855cf1752c94ca9498e0c45ce8d09fdc9e957dd6
+See LICENSE.upstream for the upstream license.
+
+=========================================================================
+==  Example NOTICE file for use with the Apache License, Version 2.0,  ==
+==  in this case for the Apache httpd-2.0 distribution.                ==
+=========================================================================
+
+MassTransit
+Copyright 2007-2024 Chris Patterson

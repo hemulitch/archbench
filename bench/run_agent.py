@@ -19,11 +19,12 @@ The agent sees a copy of the task source in a temporary directory outside the be
 never hidden_tests/, arch/, solutions/ or task.yaml.
 """
 import argparse
+import datetime as dt
 import hashlib
 import json
 import os
-import signal
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -35,9 +36,11 @@ from urllib.parse import quote
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
+from adr_reads import record_read  # noqa: E402
 import evaluate  # noqa: E402
 import artifacts  # noqa: E402
 import opencode_runner  # noqa: E402
+from native import native_tool_versions, toolchain_env  # noqa: E402
 from source import COPY_IGNORE, task_python, task_source  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,8 +90,10 @@ def claude_command(model, effort, max_budget_usd):
     ]
 
 
-def agent_env(venv_bin=VENV_BIN):
-    env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_CODE_")}
+def agent_env(venv_bin=VENV_BIN, task=None):
+    parent = toolchain_env(task) if task is not None else os.environ
+    private = {"ARCHBENCH_EXPECTED_TEST_COUNTS", "ARCHBENCH_NATIVE_TIMEOUT"}
+    env = {k: v for k, v in parent.items() if not k.startswith("CLAUDE_CODE_") and k not in private}
     env["PATH"] = f"{venv_bin}{os.pathsep}{env.get('PATH', '')}"
     env["VIRTUAL_ENV"] = str(venv_bin.parent)
     env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
@@ -106,9 +111,10 @@ def transcript_events(path):
                 yield event
 
 
-def summarize_transcript(path, native_adrs=()):
+def summarize_transcript(path, native_adrs=(), *, target_adrs=None, workspace=None):
     """Session facts that matter for analysis, taken from the stream-json log."""
     summary = {"tool_calls": {}, "read_adr": False, "read_diagram": False}
+    pending_reads = {}
     for event in transcript_events(path):
         kind = event.get("type")
         if kind == "system" and event.get("subtype") == "init":
@@ -122,11 +128,16 @@ def summarize_transcript(path, native_adrs=()):
                     continue
                 name = block.get("name")
                 summary["tool_calls"][name] = summary["tool_calls"].get(name, 0) + 1
-                text = json.dumps(block.get("input", {}), ensure_ascii=False)
-                summary["read_adr"] |= (
-                    "docs/adr" in text or "/adr/" in text or any(adr.as_posix() in text for adr in native_adrs)
-                )
-                summary["read_diagram"] |= "architecture.puml" in text
+                if name == "Read" and block.get("id"):
+                    pending_reads[block["id"]] = block.get("input", {}).get("file_path")
+        elif kind == "user":
+            content = event.get("message", {}).get("content", [])
+            for block in content if isinstance(content, list) else []:
+                if block.get("type") != "tool_result":
+                    continue
+                file = pending_reads.pop(block.get("tool_use_id"), None)
+                if not block.get("is_error") and block.get("content"):
+                    record_read(summary, file, native_adrs, target_adrs, workspace)
         elif kind == "result":
             for key in ("subtype", "is_error", "num_turns", "duration_ms", "total_cost_usd",
                         "stop_reason", "terminal_reason", "usage", "permission_denials"):
@@ -149,7 +160,7 @@ def git(workspace, *args, **kwargs):
                           capture_output=True, text=True, **kwargs)
 
 
-def make_workspace(base, condition, case_adrs=None, native_adrs=()):
+def make_workspace(base, condition, case_adrs=None, native_adrs=(), *, context_adrs=None):
     workspace = Path(tempfile.mkdtemp(prefix="archbench-ws-")) / "project"
     shutil.copytree(base, workspace, symlinks=True, ignore=COPY_IGNORE)
     if native_adrs and condition == "no_adr":
@@ -157,7 +168,7 @@ def make_workspace(base, condition, case_adrs=None, native_adrs=()):
             (workspace / adr).unlink()
     if case_adrs is not None:
         if condition != "no_adr" and case_adrs.is_dir():
-            shutil.copytree(case_adrs, workspace / "docs" / "adr")
+            populate_adrs(case_adrs, workspace / "docs" / "adr")
     elif condition == "no_adr" and not native_adrs:
         shutil.rmtree(workspace / "docs" / "adr", ignore_errors=True)
         if not any((workspace / "docs").iterdir()):
@@ -165,6 +176,8 @@ def make_workspace(base, condition, case_adrs=None, native_adrs=()):
         readme = workspace / "README.md"
         lines = readme.read_text(encoding="utf-8").splitlines(keepends=True)
         readme.write_text("".join(l for l in lines if "docs/adr" not in l), encoding="utf-8")
+    if context_adrs is not None:
+        populate_adrs(context_adrs, workspace / "docs" / "adr")
     git(workspace, "init", "-q", "-b", "main")
     # Ignore build noise without adding a visible .gitignore to the project.
     (workspace / ".git" / "info" / "exclude").write_text(
@@ -172,6 +185,13 @@ def make_workspace(base, condition, case_adrs=None, native_adrs=()):
     git(workspace, "add", "-A")
     git(workspace, "commit", "-q", "-m", "base")
     return workspace
+
+
+def populate_adrs(source, destination):
+    destination.mkdir(parents=True, exist_ok=True)
+    for path in source.glob("*.md"):
+        with (destination / path.name).open("xb") as file:
+            file.write(path.read_bytes())
 
 
 def agent_patch(workspace):
@@ -204,8 +224,11 @@ def tree_hash(directory):
     directory = Path(directory)
     paths = []
     for root, dirs, names in os.walk(directory):
-        dirs[:] = [name for name in dirs if name not in {"node_modules", "__pycache__", ".pytest_cache"}]
-        paths.extend(Path(root) / name for name in names)
+        relative = Path(root).relative_to(directory)
+        dirs[:] = [name for name in dirs
+                   if name not in {"node_modules", "__pycache__", ".pytest_cache", ".venv", ".gocache"}
+                   and (relative / name).as_posix() not in {"test/deps", "test/target"}]
+        paths.extend(Path(root) / name for name in names if name != ".DS_Store")
     digest = hashlib.sha256()
     for path in sorted(paths):
         if path.is_file():
@@ -217,7 +240,11 @@ def tree_hash(directory):
 def bench_commit():
     def out(*args):
         return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    return {"commit": out("rev-parse", "HEAD"), "dirty": bool(out("status", "--porcelain"))}
+    commit = out("rev-parse", "HEAD")
+    if commit:
+        return {"commit": commit, "dirty": bool(out("status", "--porcelain"))}
+    return {"commit": os.environ.get("ARCHBENCH_COMMIT", "unknown"),
+            "dirty": os.environ.get("ARCHBENCH_DIRTY", "true") != "false"}
 
 
 def tool_versions(harness, opencode_version, venv_bin=VENV_BIN):
@@ -241,39 +268,90 @@ def tool_versions(harness, opencode_version, venv_bin=VENV_BIN):
 # --- one run -----------------------------------------------------------------
 
 def execution_status(agent):
+    if agent.get("interrupted"):
+        return "interrupted"
     if agent.get("timed_out"):
         return "timeout"
     if agent.get("subtype") in {"error_max_budget_usd", "error_max_turns"}:
         return "limit_reached"
     if agent.get("subtype") == "no_result_event":
         return "infrastructure_error"
-    if agent.get("exit_code") == 0 and not agent.get("is_error"):
+    if agent.get("exit_code") == 0 and not agent.get("is_error") and not agent.get("error"):
         return "completed"
     return "infrastructure_error"
 
+
 def run_id(task_id, agent, model, condition, effort, repeat):
-    model = quote(model, safe="").replace("_", "%5F")
-    effort = quote(effort, safe="").replace("_", "%5F")
+    if agent == "opencode":
+        model = quote(model, safe="").replace("_", "%5F")
+        effort = quote(effort, safe="").replace("_", "%5F")
     return f"{task_id}__{agent}__{model}__{condition}__{effort}__r{repeat}"
 
 
+def run_agent_process(command, *, prompt, cwd, env, transcript, stderr, timeout_s):
+    """Stop the entire agent process group before reading logs or taking a patch."""
+    def interrupted_signal(_signum, _frame):
+        raise KeyboardInterrupt
+
+    previous_term = signal.signal(signal.SIGTERM, interrupted_signal)
+    process = None
+    try:
+        process = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.PIPE,
+                                   stdout=transcript, stderr=stderr, start_new_session=True)
+        try:
+            process.communicate(input=prompt, timeout=timeout_s)
+            return process.returncode, False, False
+        except subprocess.TimeoutExpired:
+            return None, True, False
+        except KeyboardInterrupt:
+            return None, False, True
+    finally:
+        try:
+            if process is not None:
+                # Also kill group members if the CLI has already returned. A
+                # background server may still have the transcript file open.
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.wait()
+        finally:
+            signal.signal(signal.SIGTERM, previous_term)
+
+
 def run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd, keep_workspace,
-            *, harness="claude-code", opencode_binary=None, opencode_version=None, series="default"):
+            *, harness="claude-code", opencode_binary=None, opencode_version=None, series=None):
     rid = run_id(task_id, harness, model, condition, effort, repeat)
-    cell = artifacts.series_dir(RUNS, series) / rid
-    with artifacts.lock(cell):
-        return _run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd,
-                        keep_workspace, harness=harness, opencode_binary=opencode_binary,
-                        opencode_version=opencode_version, series=series, cell=cell)
+    if Path(rid).name != rid or chr(92) in rid:
+        raise ValueError("invalid run identifier")
+    if series is not None:
+        cell = artifacts.series_dir(RUNS, series) / rid
+        with artifacts.lock(cell):
+            return _run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd,
+                            keep_workspace, harness=harness, opencode_binary=opencode_binary,
+                            opencode_version=opencode_version, series=series, cell=cell)
+    return _run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd,
+                    keep_workspace, harness=harness, opencode_binary=opencode_binary,
+                    opencode_version=opencode_version, series=None, cell=None)
 
 
 def _run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_usd, keep_workspace,
              *, harness, opencode_binary, opencode_version, series, cell):
     task_dir = ROOT / "tasks" / task_id
     rid = run_id(task_id, harness, model, condition, effort, repeat)
+    out = RUNS / rid
+    if series is None and (out / "eval.json").exists():
+        print(f"skip  {rid} (done)")
+        return json.loads((out / "eval.json").read_text(encoding="utf-8"))
+    if series is None and out.exists():
+        raise RuntimeError(f"Unfinished attempt preserved at {out}; recover its patch or explicitly archive before retrying")
+    if series is None:
+        out.mkdir(parents=True)
+
     task = yaml.safe_load((task_dir / "task.yaml").read_text(encoding="utf-8"))
     base = task_source(task_dir, task)
     case_adrs = task_dir / "adr" if "source" in task else None
+    context_adrs = task_dir / "adr_context"
     native_adrs = tuple(Path(adr) for adr in task.get("adr_paths", []))
     for adr in native_adrs:
         path = (base / adr).resolve()
@@ -290,8 +368,7 @@ def _run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_us
     else:
         command = claude_command(model, effort, max_budget_usd)
     config = {
-        "planned_run_id": rid,
-        "series_id": series,
+        "run_id": rid,
         "task": task_id,
         "task_hash": tree_hash(task_dir),
         "agent": harness,
@@ -305,48 +382,69 @@ def _run_one(task_id, model, condition, effort, repeat, timeout_s, max_budget_us
         "timeout_s": timeout_s,
         "max_budget_usd": max_budget_usd,
         "bench": bench_commit(),
-        "bench_hash": tree_hash(ROOT / "bench"),
-        "provenance": artifacts.provenance(ROOT, task_dir, tree_hash(base), tree_hash),
-        "evaluation_environment": artifacts.evaluation_environment(task_python(task)),
         "versions": tool_versions(harness, opencode_version, venv_bin),
+        "started_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
     }
     if harness == "opencode":
         config["provider"] = model.split("/", 1)[0]
         config["harness_config"] = opencode_runner.run_config(model)
+    if "native_tool" in task:
+        config["native_tools"] = native_tool_versions(task, base)
     if "source" in task:
         config["task_source"] = task["source"]
     if native_adrs:
         config["adr_paths"] = [adr.as_posix() for adr in native_adrs]
-    fingerprint = artifacts.digest({**config, "bench": config["bench"]["commit"]})
-    out, saved = artifacts.prepare_attempt(cell, fingerprint)
-    if saved:
-        print(f"skip  {out.relative_to(RUNS)} ({artifacts.status(out)['status']})")
-        path = out / "eval.json"
-        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
-    config.update(run_id=str(out.relative_to(RUNS)), fingerprint=fingerprint,
-                  attempt_id=out.name, started_at=artifacts.now())
-    artifacts.write_json(out / "config.json", config)
+    target_adrs = native_adrs + tuple(
+        Path("docs/adr") / path.name
+        for path in sorted((case_adrs or base / "docs" / "adr").glob("*.md"))
+    )
+    config["adr_context"] = sorted(path.name for path in context_adrs.glob("*.md"))
+    if "case_design" in task:
+        config["case_design"] = task["case_design"]
+    config["adr_read_metric_version"] = 2
+    if series is not None:
+        config.update(series_id=series, planned_run_id=rid, bench_hash=tree_hash(ROOT / "bench"),
+                      provenance=artifacts.provenance(ROOT, task_dir, artifacts.source_hash(base), tree_hash),
+                      evaluation_environment=artifacts.evaluation_environment(task_python(task)))
+        fingerprint = artifacts.digest({**{k: v for k, v in config.items() if k not in {"started_at", "bench"}},
+                                        "bench": config["bench"]["commit"]})
+        out, saved = artifacts.prepare_attempt(cell, fingerprint)
+        if saved:
+            print(f"skip  {out.relative_to(RUNS)} ({artifacts.status(out)['status']})")
+            evaluation = out / "eval.json"
+            return json.loads(evaluation.read_text()) if evaluation.exists() else None
+        config.update(run_id=str(out.relative_to(RUNS)), fingerprint=fingerprint,
+                      attempt_id=out.name)
+        artifacts.write_json(out / "status.json", {"status": "running", "at": artifacts.now()})
     (out / "prompt.md").write_text(prompt, encoding="utf-8")
-    artifacts.write_json(out / "status.json", {"status": "running", "at": artifacts.now()})
-
+    artifacts.write_json(out / "config.json", config)
     try:
-        return execute_attempt(task_dir, task, base, condition, case_adrs, native_adrs, venv_bin,
-                               stdin_prompt, command, config, out, timeout_s, keep_workspace, harness)
-    except Exception as error:
-        stage = artifacts.status(out).get("status")
+        return execute_attempt(task_dir, task, base, condition, case_adrs, native_adrs, context_adrs,
+                               target_adrs, venv_bin, stdin_prompt, command, config, out, timeout_s,
+                               keep_workspace, harness)
+    except Exception:
+        if series is None:
+            raise
+        stage = artifacts.status(out)["status"]
         (out / "failure.log").write_text(traceback.format_exc(), encoding="utf-8")
-        artifacts.write_json(out / "status.json", {"status": "infrastructure_error", "at": artifacts.now(),
-                                                   "stage": stage, "reason": type(error).__name__})
-        print(f"      infrastructure_error: {type(error).__name__}; artifacts {out}", flush=True)
+        if stage != "evaluated":
+            recoverable = stage == "evaluating" or (out / "patch.diff").exists()
+            failure_state = ("evaluation_error" if recoverable else "interrupted" if
+                             (out / "workspace.json").exists() else "infrastructure_error")
+            artifacts.write_json(out / "status.json", {"status": failure_state, "stage": stage, "at": artifacts.now()})
+        print(f"      {stage} failed; artifacts {out}", flush=True)
         return None
 
 
-def execute_attempt(task_dir, task, base, condition, case_adrs, native_adrs, venv_bin,
-                    stdin_prompt, command, config, out, timeout_s, keep_workspace, harness):
-
-    workspace = make_workspace(base, condition, case_adrs, native_adrs)
-    artifacts.write_json(out / "workspace.json", {"path": str(workspace)})
-    env = agent_env(venv_bin)
+def execute_attempt(task_dir, task, base, condition, case_adrs, native_adrs, context_adrs, target_adrs,
+                    venv_bin, stdin_prompt, command, config, out, timeout_s, keep_workspace, harness):
+    series = config.get("series_id")
+    rid = config["run_id"]
+    workspace = make_workspace(base, condition, case_adrs, native_adrs,
+                               context_adrs=context_adrs if context_adrs.is_dir() else None)
+    if series is not None:
+        artifacts.write_json(out / "workspace.json", {"path": str(workspace)})
+    env = agent_env(venv_bin, task)
     if "python_path" in task:
         paths = [str(workspace / task["python_path"])]
         if env.get("PYTHONPATH"):
@@ -355,55 +453,64 @@ def execute_attempt(task_dir, task, base, condition, case_adrs, native_adrs, ven
     if harness == "opencode":
         env = opencode_runner.environment(env, workspace.parent / "opencode-state",
                                           config["harness_config"])
-    print(f"run   {config['run_id']}\n      workspace {workspace}", flush=True)
+    print(f"run   {rid}\n      workspace {workspace}", flush=True)
     started = time.monotonic()
-    timed_out = False
     with open(out / "transcript.jsonl", "wb") as transcript, open(out / "agent_stderr.log", "wb") as stderr:
-        try:
-            process = subprocess.Popen(command, stdin=subprocess.PIPE, cwd=workspace,
-                                       env=env, stdout=transcript, stderr=stderr, start_new_session=True)
-            try:
-                process.communicate(input=stdin_prompt.encode("utf-8"), timeout=timeout_s)
-                exit_code = process.returncode
-            except subprocess.TimeoutExpired:
-                os.killpg(process.pid, signal.SIGKILL)
-                process.communicate()
-                timed_out, exit_code = True, None
-        except OSError:
-            exit_code = 127
+        exit_code, timed_out, interrupted = run_agent_process(
+            command, prompt=stdin_prompt.encode("utf-8"), cwd=workspace, env=env,
+            transcript=transcript, stderr=stderr, timeout_s=timeout_s)
 
     transcript_path = out / "transcript.jsonl"
     if harness == "opencode":
-        agent = opencode_runner.summarize(transcript_events(transcript_path), native_adrs)
+        agent = opencode_runner.summarize(transcript_events(transcript_path), native_adrs,
+                                          target_adrs=target_adrs, workspace=workspace)
         if config["provider"] == "cloudru":
             # The custom provider has no USD tariff metadata in OpenCode.
             agent["total_cost_usd"] = None
     else:
-        agent = summarize_transcript(transcript_path, native_adrs)
-    agent.update(exit_code=exit_code, timed_out=timed_out,
+        agent = summarize_transcript(transcript_path, native_adrs, target_adrs=target_adrs, workspace=workspace)
+    agent.update(exit_code=exit_code, timed_out=timed_out, interrupted=interrupted,
                  wall_time_s=round(time.monotonic() - started, 1))
     (out / "agent.json").write_text(json.dumps(agent, ensure_ascii=False, indent=2), encoding="utf-8")
 
     patch = agent_patch(workspace)
     (out / "patch.diff").write_text(patch, encoding="utf-8")
-    artifacts.write_json(out / "patch.json", {"sha256": sha256_text(patch)})
+    if series is not None:
+        artifacts.write_json(out / "patch.json", {"sha256": sha256_text(patch)})
     if keep_workspace:
         print(f"      kept workspace {workspace}")
     else:
         shutil.rmtree(workspace.parent, ignore_errors=True)
 
-    artifacts.write_json(out / "status.json", {"status": "evaluating", "at": artifacts.now()})
-    result = evaluate.evaluate(task_dir, patch)
-    result["execution_status"] = execution_status(agent)
-    result["agent_ok"] = result["execution_status"] == "completed"
-    result = artifacts.save_evaluation(out, result, {**config["provenance"],
-                                        "patch_sha256": sha256_text(patch), "versions": config["versions"],
-                                        "environment": config["evaluation_environment"]})
-    artifacts.write_json(out / "eval.json", result)
-    artifacts.write_json(out / "status.json", {
-        "status": "infrastructure_error" if result["execution_status"] == "infrastructure_error" else "evaluated",
-        "execution_status": result["execution_status"], "at": artifacts.now(),
-    })
+    if interrupted:
+        if series is not None:
+            artifacts.write_json(out / "status.json", {"status": "interrupted", "at": artifacts.now()})
+        print(f"Interrupted: saved patch for offline evaluation at {out}", flush=True)
+        raise KeyboardInterrupt
+
+    state = execution_status(agent)
+    if series is not None:
+        artifacts.write_json(out / "status.json", {"status": "evaluating", "at": artifacts.now()})
+    if series is not None and state == "infrastructure_error":
+        result = {"functional": False, "outcome": "infrastructure_error"}
+    else:
+        result = evaluate.evaluate(task_dir, patch)
+    result["agent_ok"] = state == "completed"
+    if series is not None:
+        result["execution_status"] = state
+        result = artifacts.save_evaluation(out, result, {**config["provenance"],
+                            "patch_sha256": sha256_text(patch), "versions": config["versions"],
+                            "native_tools": config.get("native_tools", {}),
+                            "environment": config["evaluation_environment"]})
+        if result["outcome"] == "evaluation_error":
+            artifacts.write_json(out / "status.json", {"status": "evaluation_error", "stage": "evaluating",
+                                                       "at": artifacts.now()})
+            return None
+        artifacts.write_json(out / "eval.json", result)
+        artifacts.write_json(out / "status.json", {"status": "infrastructure_error" if state == "infrastructure_error"
+                                                   else "evaluated", "execution_status": state, "at": artifacts.now()})
+    else:
+        artifacts.write_json(out / "eval.json", result)
     progress = f"steps {agent['steps']}" if harness == "opencode" else f"turns {agent.get('num_turns')}"
     cost = agent.get("total_cost_usd")
     cost_label = f"${cost:.3f}" if cost is not None else "—"
@@ -426,14 +533,10 @@ def main():
     parser.add_argument("--timeout", type=int, default=1800, help="seconds per run")
     parser.add_argument("--max-budget-usd", type=float, help="per run (Claude Code only)")
     parser.add_argument("--keep-workspace", action="store_true")
-    parser.add_argument("--series", default="default", help="immutable experiment series ID")
+    parser.add_argument("--series", help="explicit immutable series ID; omit to resume legacy flat runs")
     args = parser.parse_args()
     if args.repeats < 1 or args.timeout < 1:
         parser.error("--repeats and --timeout must be positive")
-    try:
-        series_path = artifacts.series_dir(RUNS, args.series)
-    except ValueError as error:
-        parser.error(str(error))
 
     all_tasks = sorted(p.name for p in (ROOT / "tasks").iterdir() if (p / "task.yaml").exists())
     tasks = all_tasks if args.tasks == "all" else args.tasks.split(",")
@@ -481,38 +584,41 @@ def main():
         effort = args.effort or "high"
         budget = args.max_budget_usd if args.max_budget_usd is not None else 5.0
 
-    settings = {
-        "tasks": {name: tree_hash(ROOT / "tasks" / name) for name in tasks},
-        "models": models, "conditions": conditions, "repeats": args.repeats,
-        "agent": args.agent, "effort": effort, "timeout_s": args.timeout, "max_budget_usd": budget,
-        "bench_hash": tree_hash(ROOT / "bench"),
-        "dependencies": {name: sha256_text((ROOT / name).read_text(encoding="utf-8"))
-                         for name in ("requirements.lock", "package-lock.json")},
-    }
-    planned = [run_id(task_id, args.agent, model, condition, effort, repeat)
-               for repeat in range(1, args.repeats + 1) for model in models
-               for condition in conditions for task_id in tasks]
-    if len(set(planned)) != len(planned):
-        parser.error("tasks, models and conditions must not contain duplicates")
-    try:
-        artifacts.freeze_manifest(series_path, settings, planned)
-    except ValueError as error:
-        parser.error(str(error))
+    if args.series is not None:
+        settings = {"tasks": {name: tree_hash(ROOT / "tasks" / name) for name in tasks},
+                    "models": models, "conditions": conditions, "repeats": args.repeats,
+                    "agent": args.agent, "effort": effort, "timeout_s": args.timeout,
+                    "max_budget_usd": budget, "bench_hash": tree_hash(ROOT / "bench"),
+                    "dependencies": {name: sha256_text((ROOT / name).read_text())
+                                     for name in ("requirements.lock", "package-lock.json")}}
+        planned = [run_id(t, args.agent, m, c, effort, r) for r in range(1, args.repeats + 1)
+                   for m in models for c in conditions for t in tasks]
+        if len(set(planned)) != len(planned):
+            parser.error("tasks, models and conditions must not contain duplicates")
+        try:
+            artifacts.freeze_manifest(artifacts.series_dir(RUNS, args.series), settings, planned)
+        except ValueError as error:
+            parser.error(str(error))
 
     failed = False
     for repeat in range(1, args.repeats + 1):
         for model in models:
             for condition in conditions:
                 for task_id in tasks:
-                    for attempt in range(2):
+                    for _ in range(2 if args.series is not None else 1):
                         result = run_one(task_id, model, condition, effort, repeat,
                                          args.timeout, budget, args.keep_workspace, harness=args.agent,
                                          opencode_binary=opencode_binary, opencode_version=opencode_version,
                                          series=args.series)
+                        if args.series is None:
+                            break
                         if result is None:
                             failed = True
                             break
-                        if result is not None and result.get("execution_status") != "infrastructure_error":
+                        if result.get("execution_status") == "interrupted":
+                            failed = True
+                            break
+                        if result.get("execution_status") != "infrastructure_error":
                             break
                     else:
                         failed = True

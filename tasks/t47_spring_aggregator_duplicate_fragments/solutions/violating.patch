@@ -1,0 +1,11 @@
+--- a/spring-integration-core/src/main/java/org/springframework/integration/aggregator/SequenceSizeReleaseStrategy.java
++++ b/spring-integration-core/src/main/java/org/springframework/integration/aggregator/SequenceSizeReleaseStrategy.java
+@@ -101,7 +101,7 @@
+ 			else {
+ 				int sequenceSize = messageGroup.getSequenceSize();
+ 				// If there is no sequence then it must be incomplete....
+-				if (sequenceSize == size) {
++				if (sequenceSize > 0 && size >= sequenceSize) {
+ 					canRelease = true;
+ 				}
+ 			}

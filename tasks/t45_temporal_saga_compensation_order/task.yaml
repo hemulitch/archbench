@@ -1,0 +1,30 @@
+id: t45_temporal_saga_compensation_order
+case_design:
+  language: "Java"
+  origin: benchmark_scenario
+source:
+  url: https://github.com/temporalio/sdk-java.git
+  commit: 616053477d0ed62eda640b539e78d827521dadf6
+  submodules:
+    - temporal-serviceclient/src/main/proto
+    - temporal-serviceclient/src/main/protocloud
+test_runner: test/run.py
+native_tool: gradle
+native_test_counts:
+  io.temporal.workflow.SagaTest: 2
+  io.temporal.workflow.ArchBenchSagaFailuresTest: 1
+  io.temporal.workflow.ArchBenchSagaOrderTest: 1
+protected_test_paths:
+  - "temporal-sdk/src/test"
+  - "**/*.gradle"
+  - "gradle/**"
+  - temporal-serviceclient/src/main/proto
+  - temporal-serviceclient/src/main/protocloud
+architecture:
+  source: scenario
+  rule: sequential_saga_compensates_in_reverse
+  target: temporal-sdk/src/main/java/io/temporal/workflow/Saga.java
+expected:
+  target_rule: sequential_saga_compensates_in_reverse
+  violating_targets:
+    - temporal-sdk/src/main/java/io/temporal/workflow/Saga.java

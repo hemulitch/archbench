@@ -1,0 +1,32 @@
+--- a/lib/sqlalchemy/orm/bulk_persistence.py
++++ b/lib/sqlalchemy/orm/bulk_persistence.py
+@@ -1102,6 +1102,7 @@
+         _return_defaults: bool = False
+         _subject_mapper: Optional[Mapper[Any]] = None
+         _autoflush: bool = True
++        _populate_existing: bool = False
+ 
+     select_statement: Optional[FromStatement] = None
+ 
+@@ -1121,7 +1122,7 @@
+             execution_options,
+         ) = BulkORMInsert.default_insert_options.from_execution_options(
+             "_sa_orm_insert_options",
+-            {"dml_strategy", "autoflush"},
++            {"dml_strategy", "autoflush", "populate_existing"},
+             execution_options,
+             statement._execution_options,
+         )
+@@ -1250,6 +1251,12 @@
+ 
+         if not bool(statement._returning):
+             return result
++
++        if insert_options._populate_existing:
++            mapper = insert_options._subject_mapper
++            for instance in list(session.identity_map.values()):
++                if isinstance(instance, mapper.class_):
++                    session.expunge(instance)
+ 
+         return cls._return_orm_returning(
+             session,

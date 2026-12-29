@@ -50,3 +50,61 @@ def test_task_hash_uses_dependency_lock_but_ignores_installed_modules(tmp_path):
 
     lock.write_text("updated version", encoding="utf-8")
     assert tree_hash(tmp_path) != original
+
+
+def test_evaluation_restores_gradle_wrapper_before_running_tests(tmp_path):
+    from evaluate import evaluate
+
+    base = tmp_path / "repo"
+    base.mkdir()
+    wrapper = base / "gradlew"
+    wrapper.write_text("#!/bin/sh\nexit 1\n")
+    wrapper.chmod(0o755)
+    (tmp_path / "task.yaml").write_text('''id: synthetic-gradle
+native_tool: gradle
+test_runner: test/run.py
+architecture:
+  source: scenario
+  rule: native_rule
+  target: src
+''')
+    (tmp_path / "test").mkdir()
+    (tmp_path / "test/run.py").write_text('''import json
+from pathlib import Path
+import subprocess
+import sys
+
+wrapper = Path(sys.argv[1]) / "gradlew"
+assert wrapper.read_text() == "#!/bin/sh\\nexit 1\\n"
+passed = subprocess.run([wrapper]).returncode == 0
+print(json.dumps({"existing": {"upstream": True}, "feature": {"feature": passed}}))
+''')
+    (tmp_path / "arch").mkdir()
+    (tmp_path / "arch/check.py").write_text('print("[]")\n')
+    result = evaluate(tmp_path, '''diff --git a/gradlew b/gradlew
+--- a/gradlew
++++ b/gradlew
+@@ -1,2 +1,3 @@
+ #!/bin/sh
++# Local wrapper edit
+ exit 1
+''')
+    assert result["harness_modified"] == ["gradlew"]
+    assert result["feature"] == {"feature": False}
+    assert result["outcome"] == "not_solved"
+
+
+def test_native_build_config_is_detected_in_each_toolchain(tmp_path):
+    files = {
+        "go": ["go.mod", "modules/go.work", "pkg/fixture_test.go"],
+        "gradle": ["gradlew", "gradle/wrapper/gradle-wrapper.jar", "module/build.gradle.kts", "buildSrc/config.kt"],
+        "maven": [".mvn/extensions.xml", "module/pom.xml", "module/src/test/resources/settings.yml"],
+        "dotnet": ["Directory.Build.props", "Directory.Packages.props", "NuGet.Config", "global.json", "unit/project.csproj"],
+    }
+    for runner, names in files.items():
+        for name in names:
+            path = tmp_path / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        found = protected_paths(tmp_path, {"native_tool": runner})
+        assert protected_changes(names, found) == names

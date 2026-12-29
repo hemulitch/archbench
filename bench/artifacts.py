@@ -34,7 +34,10 @@ def write_json(path, value):
 def series_dir(runs, series):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}", series):
         raise ValueError("series must be 1–80 letters, digits, dots, underscores or hyphens")
-    return Path(runs) / series
+    path = Path(runs) / series
+    if series == "legacy" or (path / "config.json").exists() or path.is_symlink():
+        raise ValueError("reserved or existing legacy run name; choose a different --series")
+    return path
 
 
 @contextlib.contextmanager
@@ -80,12 +83,26 @@ def prepare_attempt(cell, fingerprint, max_attempts=2):
         config_path = path / "config.json"
         if config_path.exists():
             config = json.loads(config_path.read_text(encoding="utf-8"))
-            if config["fingerprint"] != fingerprint:
+            if config.get("fingerprint") != fingerprint:
                 raise ValueError("run configuration changed; choose a new --series")
         state = status(path)["status"]
-        if state == "evaluated":
+        if state == "evaluating" and (path / "eval.json").exists():
+            result = json.loads((path / "eval.json").read_text())
+            state = ("infrastructure_error" if result.get("execution_status") == "infrastructure_error"
+                     else "evaluated")
+            write_json(path / "status.json", {"status": state, "at": now()})
+        if state == "evaluated" or state == "evaluation_error":
             return path, True
-        if state in {"running", "evaluating"}:
+        if state == "evaluating" or (state == "running" and (path / "patch.diff").exists()):
+            # A completed agent with a saved patch must be recovered offline, never paid again.
+            write_json(path / "status.json", {"status": "evaluation_error", "stage": "evaluating", "at": now()})
+            return path, True
+        if state in {"running", "interrupted"} and (path / "workspace.json").exists():
+            write_json(path / "status.json", {"status": "interrupted", "at": now()})
+            return path, True
+        if state == "interrupted" and (path / "patch.diff").exists():
+            return path, True
+        if state == "running":
             write_json(path / "status.json", {"status": "interrupted", "at": now(),
                                                "reason": "previous process ended before finalizing"})
     if len(previous) >= max_attempts:
@@ -95,10 +112,37 @@ def prepare_attempt(cell, fingerprint, max_attempts=2):
     return path, False
 
 
+def source_hash(base):
+    result = hashlib.sha256()
+    for directory, dirs, names in os.walk(base, followlinks=False):
+        dirs.sort()
+        names.sort()
+        for name in list(dirs) + names:
+            path = Path(directory) / name
+            if name in {"__pycache__", ".pytest_cache", ".DS_Store"}:
+                if name in dirs:
+                    dirs.remove(name)
+                continue
+            result.update(str(path.relative_to(base)).encode() + b"\0")
+            if path.is_symlink():
+                result.update(b"link\0" + os.readlink(path).encode() + b"\0")
+            elif path.is_file():
+                result.update(b"file\0" + str(path.stat().st_mode & 0o777).encode() + b"\0")
+                with path.open("rb") as stream:
+                    for part in iter(lambda: stream.read(1024 * 1024), b""):
+                        result.update(part)
+                result.update(b"\0")
+            else:
+                result.update(b"dir\0")
+    return result.hexdigest()
+
+
 def provenance(root, task_dir, source_hash, tree_hash):
-    checker_files = [root / "bench" / name for name in
-                     ("evaluate.py", "validate.py", "archcheck.py", "extract.py", "source.py",
-                      "aact_runner.ts", "rules/bcIsolation.ts")]
+    names = ("evaluate.py", "validate.py", "archcheck.py", "extract.py", "source.py",
+             "aact_runner.ts", "rules/bcIsolation.ts", "native.py", "fixtures.py",
+             "go_probe.py", "gradle_probe.py", "junit_report.py", "maven_probe.py",
+             "dotnet_probe.py", "gradle_test_execution.gradle")
+    checker_files = [root / "bench" / name for name in names]
     return {
         "task_hash": tree_hash(task_dir),
         "source_hash": source_hash,
@@ -124,6 +168,5 @@ def save_evaluation(run_dir, result, version):
     directory = run_dir / "evaluations"
     directory.mkdir(exist_ok=True)
     path = directory / f"{uuid.uuid4().hex}.json"
-    with path.open("x", encoding="utf-8") as stream:
-        json.dump(record, stream, ensure_ascii=False, indent=2)
+    write_json(path, record)
     return record

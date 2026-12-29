@@ -1,0 +1,19 @@
+services:
+  bench:
+    build:
+      context: .
+      args:
+        ARCHBENCH_COMMIT: ${ARCHBENCH_COMMIT:-unknown}
+        ARCHBENCH_DIRTY: ${ARCHBENCH_DIRTY:-true}
+    image: archbench-local
+    init: true
+    volumes:
+      - sources:/opt/archbench/.sources
+      - dependencies:/home/node/.cache/archbench
+      - tokio-target:/opt/archbench/tasks/t31_tokio_broadcast_close/test/target
+      - ./runs:/opt/archbench/runs
+      - ./reports:/opt/archbench/reports
+volumes:
+  sources:
+  dependencies:
+  tokio-target:
