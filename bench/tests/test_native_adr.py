@@ -132,3 +132,23 @@ def test_report_groups_context_cases_and_counts_only_confirmed_read_metrics():
     assert by_task["context"]["M1_functional"] is None
     table = [line for line in markdown.splitlines() if line.startswith("|")]
     assert len({line.count("|") for line in table[:4]}) == 1
+
+
+@pytest.mark.parametrize(("model", "context"), [
+    ("qwen/qwen3-coder-next", 262_144),
+    ("openai/gpt-6-luna", 1_050_000),
+])
+def test_pilot_openrouter_config_declares_model_without_registry(model, context):
+    config = opencode_runner.run_config(f"openrouter/{model}")
+    provider = config["provider"]["openrouter"]
+    assert provider["npm"] == "@openrouter/ai-sdk-provider"
+    assert provider["env"] == ["OPENROUTER_API_KEY"]
+    assert provider["models"][model]["tool_call"] is True
+    assert provider["models"][model]["limit"]["context"] == context
+    assert config["permission"] == opencode_runner.CONFIG["permission"]
+
+
+def test_gigachat_pilot_context():
+    model = "GigaChat/GigaChat-4-708B-A41"
+    config = opencode_runner.run_config(f"cloudru/{model}")
+    assert config["provider"]["cloudru"]["models"][model]["limit"]["context"] == 1_000_000

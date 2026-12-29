@@ -11,6 +11,22 @@ CLOUDRU_BASE_URL = "https://foundation-models.api.cloud.ru/v1"
 CLOUDRU_CONTEXT = {
     "Qwen/Qwen3-Coder-Next": 262_144,
     "openai/gpt-oss-120b": 131_072,
+    "GigaChat/GigaChat-4-708B-A41": 1_000_000,
+}
+# Explicit entries keep the pilot independent of the model registry bundled with
+# OpenCode 1.2.27 (or the network-dependent registry refresh). Cost estimates
+# use published USD/M-token rates; the provider's actual bill remains authoritative.
+OPENROUTER_MODELS = {
+    "qwen/qwen3-coder-next": {
+        "name": "Qwen3-Coder-Next", "tool_call": True, "reasoning": False,
+        "limit": {"context": 262_144, "output": 8_192},
+        "cost": {"input": 0.12, "output": 0.80, "cache_read": 0.07},
+    },
+    "openai/gpt-6-luna": {
+        "name": "GPT-6 Luna", "tool_call": True, "reasoning": True,
+        "limit": {"context": 1_050_000, "output": 8_192},
+        "cost": {"input": 0.10, "output": 0.50, "cache_read": 0.01, "cache_write": 0.125},
+    },
 }
 CONFIG = {
     "share": "disabled",
@@ -38,6 +54,19 @@ CONFIG = {
 
 def run_config(model):
     provider, _, model_id = model.partition("/")
+    if provider == "openrouter" and model_id in OPENROUTER_MODELS:
+        return {
+            **CONFIG,
+            "provider": {
+                "openrouter": {
+                    "name": "OpenRouter",
+                    "npm": "@openrouter/ai-sdk-provider",
+                    "env": ["OPENROUTER_API_KEY"],
+                    "options": {"baseURL": "https://openrouter.ai/api/v1"},
+                    "models": {model_id: OPENROUTER_MODELS[model_id]},
+                },
+            },
+        }
     if provider != "cloudru":
         return CONFIG
     return {
