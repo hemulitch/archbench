@@ -174,3 +174,30 @@ def test_api_failure_not_mistaken_for_model_quality():
     assert m['api_errors'] == 1
     assert m['evaluated_runs'] == 1
     assert m['M1_functional'] == m['M2_clean'] == 1.0
+
+
+@pytest.mark.parametrize('agent_exit', [False, True])
+def test_agent_process_kills_child_on_timeout_and_normal_exit(tmp_path, agent_exit):
+    import os
+    import time
+    child = tmp_path / 'child.log'
+    child_code = f"import time; f=open({str(child)!r},'a');\nwhile True: f.write('x'); f.flush(); time.sleep(.025)"
+    agent_code = f"import subprocess,sys,time; subprocess.Popen([sys.executable,'-c',{child_code!r}]); time.sleep(.2)"
+    if not agent_exit:
+        agent_code += '; time.sleep(20)'
+    with (tmp_path/'transcript').open('wb') as out, (tmp_path/'stderr').open('wb') as err:
+        code, timeout, interrupted = run_agent.run_agent_process([sys.executable,'-c',agent_code],
+            prompt=b'',cwd=tmp_path,env=os.environ.copy(),transcript=out,stderr=err,timeout_s=.6)
+    assert timeout is not agent_exit
+    assert not interrupted
+    assert code == (0 if agent_exit else None)
+    assert child.exists()
+    size=child.stat().st_size
+    time.sleep(.2)
+    assert child.stat().st_size == size
+
+
+def test_interrupted_recovered_attempt_excluded_from_primary_metrics():
+    from report import metrics
+    m = metrics([{'config': {}, 'agent': {'interrupted': True}, 'eval': {'functional': True, 'outcome': 'solved_clean'}}])
+    assert m['interrupted_runs'] == 1 and m['evaluated_runs'] == 0 and m['M2_clean'] is None

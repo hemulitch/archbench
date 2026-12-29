@@ -53,7 +53,7 @@ def load_runs(reevaluate):
 
 def metrics(group):
     n = len(group)
-    evaluated = [r for r in group if r["eval"]["outcome"] != "evaluation_error" and not r["agent"].get("error")]
+    evaluated = [r for r in group if r["eval"]["outcome"] != "evaluation_error" and not r["agent"].get("error") and not r["agent"].get("interrupted")]
     functional = [r for r in evaluated if r["eval"]["functional"]]
     read_measured = [r for r in group if r["config"].get("adr_read_metric_version") == 2]
     costs = [r["agent"].get("total_cost_usd") for r in group]
@@ -64,6 +64,7 @@ def metrics(group):
         "evaluated_runs": len(evaluated),
         "evaluation_errors": n - len(evaluated),
         "api_errors": sum(bool(r["agent"].get("error")) for r in group),
+        "interrupted_runs": sum(bool(r["agent"].get("interrupted")) for r in group),
         "M1_functional": share(len(functional), len(evaluated)),
         "M2_clean": share(count("solved_clean"), len(evaluated)),
         "M3_violating_among_functional": share(count("solved_violation"), len(functional)),
@@ -141,7 +142,7 @@ def build(runs):
         by_task[(run["config"]["task"], *setup_of(run))].append(run)
     for key in sorted(by_task):
         group = sorted(by_task[key], key=lambda r: r["config"]["repeat"])
-        outcomes = ", ".join("api_error" if r["agent"].get("error") else r["eval"]["outcome"] for r in group)
+        outcomes = ", ".join("interrupted" if r["agent"].get("interrupted") else "api_error" if r["agent"].get("error") else r["eval"]["outcome"] for r in group)
         rules = sorted({rule for r in group for rule in r["eval"].get("violated_rules") or []})
         lines.append(f"| {' | '.join(key)} | {outcomes} | {', '.join(rules) or '—'} |")
     return summary, "\n".join(lines) + "\n"
