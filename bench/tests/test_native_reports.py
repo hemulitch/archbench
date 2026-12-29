@@ -178,3 +178,17 @@ def test_agent_toolchain_does_not_expose_evaluator_metadata(monkeypatch, tmp_pat
     assert "ARCHBENCH_NATIVE_TIMEOUT" not in agent
     assert "ARCHBENCH_EXPECTED_TEST_COUNTS" not in agent_env(tmp_path / "bin")
     assert json.loads(runner_env(task)["ARCHBENCH_EXPECTED_TEST_COUNTS"]) == {"hidden.FeatureTest": 1}
+
+
+@pytest.mark.parametrize(("message", "expected"), [
+    ("Execution failed for task ':caffeine:compileJava'.\n{path}:84: error: no suitable method", True),
+    ("Execution failed for task ':caffeine:compileJava'.\n{path}:103: error: [NullAway] dereference", True),
+    ("Execution failed for task ':caffeine:compileJava'.\nRead timed out", False),
+    ("Execution failed for task ':caffeine:test'.\n{path}:84: error: no suitable method", False),
+    ("Execution failed for task ':caffeine:compileJava'.\n{other}:84: error: no suitable method", False),
+])
+def test_candidate_compilation_error_requires_changed_source_and_compiler_task(tmp_path, message, expected):
+    from evaluate import candidate_java_compile_failure
+    path = 'src/main/java/Cache.java'
+    error = RuntimeError(message.format(path=tmp_path / path, other=tmp_path / 'src/Other.java'))
+    assert candidate_java_compile_failure(error, tmp_path, [path]) is expected

@@ -7,6 +7,7 @@ from adr_reads import record_read
 
 VERSION = "1.2.27"
 CLOUDRU_API_KEY = "CLOUDRU_API_KEY"
+GIGACHAT_MESSAGES_MODELS = {"GigaChat/GigaChat-4-708B-A41"}
 CLOUDRU_BASE_URL = "https://foundation-models.api.cloud.ru/v1"
 CLOUDRU_CONTEXT = {
     "Qwen/Qwen3-Coder-Next": 262_144,
@@ -74,7 +75,10 @@ def run_config(model):
         "provider": {
             "cloudru": {
                 "name": "Cloud.ru Foundation Models",
-                "npm": "@ai-sdk/openai-compatible",
+                # AI SDK uses baseURL ending in /v1 and appends /messages.
+                # Cloud.ru provides a native Anthropic endpoint for this GigaChat
+                # model; avoid rejected OpenAI tool-result round trips (HTTP 422).
+                "npm": "@ai-sdk/anthropic" if model_id in GIGACHAT_MESSAGES_MODELS else "@ai-sdk/openai-compatible",
                 "env": [CLOUDRU_API_KEY],
                 "options": {"baseURL": CLOUDRU_BASE_URL},
                 "models": {
@@ -145,6 +149,8 @@ def summarize(events, native_adrs=(), *, target_adrs=None, workspace=None):
 
     failed = "error" in summary or summary.get("stop_reason") == "error"
     finished = steps > 0 and summary.get("stop_reason") not in {"tool-calls", "unknown", "error"}
+    if any(value < 0 for value in usage.values()):
+        summary["usage_warning"] = "Provider reported inconsistent token accounting; do not use for billing estimates."
     summary.update(
         subtype="error" if failed else "completed" if finished else "incomplete",
         is_error=failed or not finished,

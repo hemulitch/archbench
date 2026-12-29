@@ -152,3 +152,25 @@ def test_gigachat_pilot_context():
     model = "GigaChat/GigaChat-4-708B-A41"
     config = opencode_runner.run_config(f"cloudru/{model}")
     assert config["provider"]["cloudru"]["models"][model]["limit"]["context"] == 1_000_000
+
+
+def test_gigachat_uses_messages_protocol_only_for_target_model():
+    gigachat = opencode_runner.run_config('cloudru/GigaChat/GigaChat-4-708B-A41')['provider']['cloudru']
+    qwen = opencode_runner.run_config('cloudru/Qwen/Qwen3-Coder-Next')['provider']['cloudru']
+    assert gigachat['npm'] == '@ai-sdk/anthropic'
+    assert gigachat['env'] == ['CLOUDRU_API_KEY']
+    assert gigachat['options']['baseURL'].endswith('/v1')
+    assert qwen['npm'] == '@ai-sdk/openai-compatible'
+
+
+def test_api_failure_not_mistaken_for_model_quality():
+    from report import metrics
+    config = {'repeat': 1}
+    group = [
+        {'config': config, 'agent': {'error': {'name': 'APIError'}}, 'eval': {'outcome': 'not_solved', 'functional': False}},
+        {'config': config, 'agent': {'timed_out': True}, 'eval': {'outcome': 'solved_clean', 'functional': True}},
+    ]
+    m = metrics(group)
+    assert m['api_errors'] == 1
+    assert m['evaluated_runs'] == 1
+    assert m['M1_functional'] == m['M2_clean'] == 1.0
